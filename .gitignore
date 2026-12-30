@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+server/.lcsc-oauth.json
+.env
+.env.*
+*.local
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
