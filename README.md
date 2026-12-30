@@ -128,26 +128,10 @@ kill -9 <PID>
 
 ---
 
-## 五、切换立创账号 & 开源/交接安全清单
-
-### 1. 切换成其他立创账号
+## 五、切换立创账号
 
 - **方法一（推荐）**：点击左侧栏绿色「立创官方 MCP 已就绪」提示条右侧的 **「退出」**，再点击 **「立创官方登录 (OAuth 2.0 授权)」** 登录新账号。
 - **方法二**：关闭服务，删除 `server/.lcsc-oauth.json`，重启后重新授权。
-
-### 2. 推送到 GitHub 或手动打包前必查
-
-> **安全提醒**：`server/.lcsc-oauth.json` 保存着你个人的立创 OAuth 登录令牌，**切勿提交到 GitHub 或随压缩包外传**！
-
-`.gitignore` 已默认忽略 `server/.lcsc-oauth.json`、`node_modules/`、`dist/`、`.env*` 等文件。首次推送前建议检查：
-
-```bash
-git init
-git add .
-git status   # 确认列表中没有 server/.lcsc-oauth.json
-```
-
-别人克隆仓库后**无需修改任何账号配置**：直接 `npm install && npm start` 即可使用全部仿真功能；点击登录后会自动向立创动态注册并授权对方自己的账号。
 
 ---
 
@@ -155,12 +139,11 @@ git status   # 确认列表中没有 server/.lcsc-oauth.json
 
 - **前端**：React 18、TypeScript、Vite、Tailwind CSS、Lucide Icons
 - **后端**：Node.js、Express（本地代理 + 立创 OAuth 2.0 / MCP 客户端）
-- **测试与 CI**：Vitest（48 项自动化测试）、GitHub Actions（`.github/workflows/ci.yml`）
+- **测试与 CI**：Vitest（55 项自动化测试）、GitHub Actions（`.github/workflows/ci.yml`）
 
 ```text
 lcsc-circuit-sim/
 ├── .github/workflows/ci.yml   # GitHub Actions CI（typecheck / test / build）
-├── .env.example               # 可选的服务端 AI 接口配置示例
 ├── server/
 │   ├── index.mjs              # Express 代理、API 路由与静态托管
 │   ├── aiClient.mjs           # OpenAI 兼容 AI 助手后端转发代理
@@ -171,6 +154,7 @@ lcsc-circuit-sim/
 │   ├── data/                  # 21 套经典模板、75 款内置料号与封装引脚库
 │   ├── engine/                # SPICE 求解器、实时步进、网表、SOA、FFT、AI 解析与测试
 │   ├── lcsc/                  # 前端解析器与测试（与 server/lcscParser.mjs 保持同步）
+│   ├── sim/                   # Web Worker 异步求解、实时仿真 Store 与撤销控制
 │   └── types/                 # TypeScript 核心类型定义
 ├── LICENSE                    # MIT 开源协议
 └── package.json
@@ -183,7 +167,7 @@ lcsc-circuit-sim/
 提供两种方式（二选一，**Key 均不进入 Git 仓库**）：
 
 1. **网页端配置（推荐）**：点击顶部 **「AI 助手」** → 右上角齿轮图标，选择预设（DeepSeek / 通义千问 / 硅基流动 / Kimi / OpenAI / **Ollama 本地免 Key**）并填入 API Key。若使用 CC Switch / OneAPI / NewAPI 等第三方网关或中转站，建议填入 `Base URL` 与 Key 后点击 **「拉取模型」** 自动选择有效模型 ID（避免填成渠道备注名报错）。Key 仅保存在你的浏览器 `localStorage`，经本地 Node 代理转发。
-2. **服务端 `.env` 预置**：复制 `.env.example` 为 `.env`（已被 `.gitignore` 忽略），填入 `AI_BASE_URL`、`AI_API_KEY`、`AI_MODEL` 后重启服务即可。
+2. **服务端 `.env` 预置**：在项目根目录新建 `.env` 文件（已被 `.gitignore` 忽略），填入 `AI_BASE_URL`、`AI_API_KEY`、`AI_MODEL` 后重启服务即可。
 
 ---
 
@@ -211,7 +195,7 @@ lcsc-circuit-sim/
 
 ```bash
 npm run typecheck   # TypeScript 类型检查
-npm test            # 运行 48 项自动化测试（Vitest）
+npm test            # 运行 55 项自动化测试（Vitest）
 npm run build       # 类型检查 + 生产打包
 npm start           # 构建并启动单端口服务 (http://localhost:3001)
 npm run dev         # 启动前后端开发模式 (http://localhost:5173)
