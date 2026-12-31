@@ -28,6 +28,7 @@ import { getComponentPinSpecs, resolveDynamicIcPins } from '../data/pinouts';
 import { flipHorizontalState, flipVerticalState, getDesignatorPrefix } from '../engine/pins';
 import type { PinRole } from '../types/circuit';
 import { type LiveSimStore, useOptionalMeterSnapshot } from '../sim/liveStore';
+import { useI18n } from '../i18n';
 
 interface InspectorPanelProps {
   doc: CircuitDocument;
@@ -52,6 +53,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   onUpdateComponentMeta,
   onUpdateSimConfig,
 }) => {
+  const { locale } = useI18n();
   const storeMeter = useOptionalMeterSnapshot(liveStore);
   const dcResult = storeMeter ?? dcResultProp ?? null;
   const [fetchingDetail, setFetchingDetail] = useState(false);
@@ -268,7 +270,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
           <div className="space-y-1">
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-[0.8125rem] font-sans text-slate-200 mb-1">位号</label>
+                <label className="block text-[0.8125rem] font-sans text-slate-200 mb-1">{locale === 'en' ? 'Designator' : '位号'}</label>
                 <input
                   type="text"
                   value={selectedComponent.designator}
@@ -279,7 +281,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-xs text-slate-400 mb-1">旋转角度</label>
+                <label className="block text-xs text-slate-400 mb-1">{locale === 'en' ? 'Rotation' : '旋转角度'}</label>
                 <select
                   value={selectedComponent.rotation}
                   onChange={(e) =>
@@ -298,13 +300,13 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
             </div>
             {isDupDes && (
               <div className="flex items-center justify-between gap-2 px-2 py-1 rounded bg-amber-950/60 border border-amber-500/40 text-[11px] text-amber-200">
-                <span>位号重复，建议修改以免网表冲突</span>
+                <span>{locale === 'en' ? 'Duplicate designator' : '位号重复，建议修改以免网表冲突'}</span>
                 <button
                   type="button"
                   onClick={fixDup}
                   className="shrink-0 px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-100 hover:bg-amber-500/35"
                 >
-                  自动修正
+                  {locale === 'en' ? 'Auto-fix' : '自动修正'}
                 </button>
               </div>
             )}

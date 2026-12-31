@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import type { CircuitDocument, ComponentParams, DCResult, LcscPart, TransientResult } from '../types/circuit';
 import type { LiveSimSnapshot } from '../engine/liveStepper';
+import { useI18n } from '../i18n';
 import { findBuiltinPart } from '../data/lcscCatalog';
 import { formatEngineering } from '../lcsc/parser';
 import {
@@ -503,6 +504,7 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
   onApplyParamPatches,
   onPlacePart,
 }) => {
+  const { t } = useI18n();
   const [config, setConfig] = useState<AiClientConfig>(loadConfig);
   const [panelWidth, setPanelWidth] = useState<number>(loadWidth);
   const [showSettings, setShowSettings] = useState(false);
@@ -959,7 +961,7 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
       <div className="h-10 shrink-0 px-3 border-b border-slate-800 flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0">
           <Bot className="w-4 h-4 text-sky-400 shrink-0" />
-          <span className="text-sm font-bold text-slate-100 truncate">AI 电路助手</span>
+          <span className="text-sm font-bold text-slate-100 truncate">{t('aiTitle')}</span>
           {serverConfigured && (
             <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
               服务端已配

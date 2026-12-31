@@ -32,6 +32,7 @@ import { FftSpectrumView } from './FftSpectrumView';
 import { SweepAnalysisView } from './SweepAnalysisView';
 import { type LiveSimStore, useOptionalLiveSnapshot } from '../sim/liveStore';
 import { useBatchSim } from '../sim/useBatchSim';
+import { useI18n } from '../i18n';
 
 export type DockTab = 'tran' | 'fft' | 'ac' | 'sweep' | 'dc' | 'bom' | 'spice';
 
@@ -88,6 +89,7 @@ export const InstrumentDock: React.FC<InstrumentDockProps> = ({
   onToggleCollapse,
   onExportBom,
 }) => {
+  const { locale, t } = useI18n();
   const [copied, setCopied] = useState(false);
   const [scopeSource, setScopeSource] = useState<'live' | 'shot'>('live');
   const [ordering, setOrdering] = useState(false);
@@ -190,13 +192,13 @@ export const InstrumentDock: React.FC<InstrumentDockProps> = ({
   const totalCost = bomRows.reduce((s, r) => s + r.unitPrice * r.qty, 0);
 
   const tabs: Array<{ id: DockTab; label: string; icon: React.ReactNode }> = [
-    { id: 'tran', label: '瞬态示波器', icon: <Activity className="w-3.5 h-3.5" /> },
-    { id: 'fft', label: 'FFT 频谱', icon: <Waves className="w-3.5 h-3.5" /> },
-    { id: 'ac', label: 'AC 波特图仪', icon: <Waves className="w-3.5 h-3.5" /> },
-    { id: 'sweep', label: '参数扫描', icon: <SlidersHorizontal className="w-3.5 h-3.5" /> },
-    { id: 'dc', label: 'DC 工作点', icon: <Cpu className="w-3.5 h-3.5" /> },
-    { id: 'bom', label: `立创 BOM (${bomRows.length})`, icon: <PackageCheck className="w-3.5 h-3.5" /> },
-    { id: 'spice', label: 'SPICE 网表', icon: <FileCode2 className="w-3.5 h-3.5" /> },
+    { id: 'tran', label: t('dockTran'), icon: <Activity className="w-3.5 h-3.5" /> },
+    { id: 'fft', label: t('dockFft'), icon: <Waves className="w-3.5 h-3.5" /> },
+    { id: 'ac', label: t('dockAc'), icon: <Waves className="w-3.5 h-3.5" /> },
+    { id: 'sweep', label: t('dockSweep'), icon: <SlidersHorizontal className="w-3.5 h-3.5" /> },
+    { id: 'dc', label: t('dockDc'), icon: <Cpu className="w-3.5 h-3.5" /> },
+    { id: 'bom', label: `${t('dockBom')} (${bomRows.length})`, icon: <PackageCheck className="w-3.5 h-3.5" /> },
+    { id: 'spice', label: t('dockSpice'), icon: <FileCode2 className="w-3.5 h-3.5" /> },
   ];
 
   const handleCopySpice = async () => {
@@ -335,13 +337,13 @@ export const InstrumentDock: React.FC<InstrumentDockProps> = ({
             <div className="h-full flex flex-col p-2 min-h-0">
               <div className="flex items-center justify-between mb-1.5 text-xs">
                 <div className="text-slate-300">
-                  共{' '}
+                  {t('bomCountPrefix')}{' '}
                   <span className="font-mono text-sky-300 font-bold">
                     {bomRows.reduce((s, r) => s + r.qty, 0)}
                   </span>{' '}
-                  个立创元件，预估物料成本
+                  {t('bomCountSuffix')}
                   <span className="font-mono text-amber-300 font-bold ml-1">
-                    ¥{totalCost.toFixed(3)}
+                    {locale === 'en' ? `$${(totalCost / 7.2).toFixed(3)}` : `¥${totalCost.toFixed(3)}`}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -353,13 +355,13 @@ export const InstrumentDock: React.FC<InstrumentDockProps> = ({
                     disabled={ordering || bomRows.length === 0}
                     className="flex items-center gap-1 px-2.5 py-1 rounded text-xs font-sans font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/50 hover:bg-emerald-500/30 disabled:opacity-50"
                   >
-                    <ShoppingCart className="w-3.5 h-3.5" /> {ordering ? '生成中...' : '立创现货下单'}
+                    <ShoppingCart className="w-3.5 h-3.5" /> {ordering ? t('bomOrdering') : t('bomOrderBtn')}
                   </button>
                   <button
                     onClick={onExportBom}
                     className="flex items-center gap-1 px-2.5 py-1 rounded text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25"
                   >
-                    <Download className="w-3 h-3" /> 导出立创 CSV
+                    <Download className="w-3 h-3" /> {t('bomExportCsv')}
                   </button>
                 </div>
               </div>
@@ -367,12 +369,12 @@ export const InstrumentDock: React.FC<InstrumentDockProps> = ({
                 <table className="w-full text-[0.8125rem] font-mono">
                   <thead className="bg-slate-900 text-slate-400 sticky top-0">
                     <tr>
-                      <th className="text-left px-2.5 py-1.5">立创编号</th>
-                      <th className="text-left px-2.5 py-1.5">位号</th>
-                      <th className="text-left px-2.5 py-1.5">型号</th>
-                      <th className="text-left px-2.5 py-1.5">封装</th>
-                      <th className="text-right px-2.5 py-1.5">用量</th>
-                      <th className="text-right px-2.5 py-1.5">小计 (¥)</th>
+                      <th className="text-left px-2.5 py-1.5">{locale === 'en' ? 'Part Code' : '立创编号'}</th>
+                      <th className="text-left px-2.5 py-1.5">{locale === 'en' ? 'Ref' : '位号'}</th>
+                      <th className="text-left px-2.5 py-1.5">{locale === 'en' ? 'MPN' : '型号'}</th>
+                      <th className="text-left px-2.5 py-1.5">{locale === 'en' ? 'Package' : '封装'}</th>
+                      <th className="text-right px-2.5 py-1.5">{locale === 'en' ? 'Qty' : '用量'}</th>
+                      <th className="text-right px-2.5 py-1.5">{locale === 'en' ? 'Subtotal ($)' : '小计 (¥)'}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800/80">

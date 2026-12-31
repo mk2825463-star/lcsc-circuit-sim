@@ -17,6 +17,7 @@ import {
   startOAuthFlow,
 } from './lcscMcpClient.mjs';
 import { fetchAiModels, getAiStatus, runAiChat } from './aiClient.mjs';
+import { searchMouserParts } from './mouserClient.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -102,10 +103,59 @@ app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
     service: 'lcsc-circuit-sim-proxy',
-    providers: ['agent.szlcsc.com/mcp', 'jlcsearch.tscircuit.com', 'wmsc.lcsc.com'],
+    providers: ['agent.szlcsc.com/mcp', 'jlcsearch.tscircuit.com', 'wmsc.lcsc.com', 'api.mouser.com'],
     oauth: getAuthStatus(),
+    mouser: { serverConfigured: Boolean(process.env.MOUSER_API_KEY) },
     time: new Date().toISOString(),
   });
+});
+
+/* ==================== MOUSER SEARCH API ==================== */
+
+app.get('/api/mouser/status', (_req, res) => {
+  res.json({
+    ok: true,
+    serverConfigured: Boolean(process.env.MOUSER_API_KEY),
+  });
+});
+
+app.get('/api/mouser/search', async (req, res) => {
+  const q = String(req.query.q ?? '').trim();
+  const limit = Math.max(1, Math.min(50, Number(req.query.limit) || 30));
+  const headerKey = String(req.headers['x-mouser-api-key'] ?? '').trim();
+  const apiKey = headerKey || String(process.env.MOUSER_API_KEY ?? '').trim();
+
+  if (!apiKey) {
+    res.status(401).json({
+      ok: false,
+      needsApiKey: true,
+      error: 'Missing Mouser API Key',
+    });
+    return;
+  }
+
+  if (!q) {
+    res.json({ ok: true, source: 'mouser', items: [] });
+    return;
+  }
+
+  // Never include the API key inside the cache key
+  const cacheKey = `mouser:${q.toLowerCase()}:${limit}`;
+  const cached = cache.get(cacheKey);
+  if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
+    res.json(cached.payload);
+    return;
+  }
+
+  try {
+    const items = await searchMouserParts(q, apiKey, limit);
+    const payload = { ok: true, source: 'mouser', items };
+    setCache(cacheKey, payload);
+    res.json(payload);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    res.status(502).json({ ok: false, source: 'mouser', items: [], error: message });
+  }
 });
 
 app.get('/api/lcsc/oauth/status', (_req, res) => {

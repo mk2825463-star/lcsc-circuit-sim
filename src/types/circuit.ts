@@ -221,6 +221,8 @@ export interface LcscPart {
   description: string;
   /** Unit price in CNY */
   priceCny: number;
+  /** Optional unit price in USD (e.g. Mouser API) */
+  priceUsd?: number;
   /** Stock quantity */
   stock: number;
   /** Official MCP stock status label: 有货 / 充足 / 无货 */
@@ -239,8 +241,10 @@ export interface LcscPart {
   datasheetUrl?: string;
   /** LCSC product search/detail URL */
   lcscUrl?: string;
-  /** Whether part came from official OAuth MCP, live mirror, built-in catalog, or virtual */
-  source?: 'builtin' | 'live' | 'official' | 'virtual';
+  /** Mouser product detail URL if known */
+  mouserUrl?: string;
+  /** Source origin of the part record */
+  source?: 'builtin' | 'live' | 'official' | 'virtual' | 'mouser' | 'spice_import' | 'bom_import';
   /** Whether parameter extraction used fallback estimation */
   estimated?: boolean;
 }

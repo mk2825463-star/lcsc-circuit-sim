@@ -19,6 +19,7 @@ import {
   useOptionalLiveSnapshot,
   useOptionalMeterSnapshot,
 } from '../sim/liveStore';
+import { useI18n } from '../i18n';
 import {
   SchematicComponentLabels,
   SchematicComponentNode,
@@ -106,6 +107,7 @@ export const SchematicCanvas: React.FC<SchematicCanvasProps> = ({
   onTapPiezo,
   onCancelTool,
 }) => {
+  const { t } = useI18n();
   const storeLive = useOptionalLiveSnapshot(liveStore);
   const storeMeter = useOptionalMeterSnapshot(liveStore);
   const dcResult = storeLive ? storeLive.dcSnapshot : (dcResultProp ?? null);
@@ -828,12 +830,12 @@ export const SchematicCanvas: React.FC<SchematicCanvasProps> = ({
           <select
             value={readoutMode}
             onChange={(e) => onChangeReadoutMode(e.target.value as ReadoutMode)}
-            title="电压/电流读数显示模式（稳定模式约4Hz刷新并自动显示交流RMS）"
+            title={t('readoutTitle')}
             className="pointer-events-auto bg-[#0f172a]/95 border border-slate-700 text-emerald-300 text-xs font-sans rounded px-2 py-1 focus:outline-none focus:border-emerald-500"
           >
-            <option value="stable">稳定读数 (RMS)</option>
-            <option value="peak">峰值保持 (Peak)</option>
-            <option value="instant">瞬时值</option>
+            <option value="stable">{t('readoutStable')}</option>
+            <option value="peak">{t('readoutPeak')}</option>
+            <option value="instant">{t('readoutInstant')}</option>
           </select>
         )}
         <div
@@ -855,16 +857,16 @@ export const SchematicCanvas: React.FC<SchematicCanvasProps> = ({
       {/* Bottom-left Color Legend */}
       <div className="absolute bottom-2.5 left-2.5 px-3 py-1.5 rounded bg-[#0f172a]/95 border border-slate-700 text-xs font-sans text-slate-200 flex items-center gap-3.5 pointer-events-none">
         <span className="flex items-center gap-1.5">
-          <span className="w-3 h-0.5 bg-cyan-400 inline-block rounded-full" /> 正电位
+          <span className="w-3 h-0.5 bg-cyan-400 inline-block rounded-full" /> {t('legendPos')}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="w-3 h-0.5 bg-slate-400 inline-block rounded-full" /> 0V
+          <span className="w-3 h-0.5 bg-slate-400 inline-block rounded-full" /> {t('legendZero')}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="w-3 h-0.5 bg-indigo-400 inline-block rounded-full" /> 负电位
+          <span className="w-3 h-0.5 bg-indigo-400 inline-block rounded-full" /> {t('legendNeg')}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="w-3 h-0.5 bg-yellow-300 inline-block rounded-full" /> 双向电流
+          <span className="w-3 h-0.5 bg-yellow-300 inline-block rounded-full" /> {t('legendBi')}
         </span>
       </div>
 

@@ -23,6 +23,7 @@ import {
   Zap,
 } from 'lucide-react';
 import type { CircuitTemplate, SimMode } from '../types/circuit';
+import { getTemplateName, useI18n } from '../i18n';
 
 export type EditorTool = 'select' | 'wire' | 'probe' | 'net_label';
 
@@ -97,6 +98,13 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(({
   onToggleAi,
 }) => {
   const fileRef = useRef<HTMLInputElement>(null);
+  const { locale, toggleLocale, t } = useI18n();
+  const simModeLabels: Record<SimMode, string> = {
+    live: t('simLive'),
+    dc: t('simDC'),
+    tran: t('simTran'),
+    ac: t('simAC'),
+  };
 
   return (
     <header className="h-12 shrink-0 bg-[#111827] border-b border-slate-800 px-3 flex items-center justify-between gap-2 z-20">
@@ -107,23 +115,23 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(({
             <Zap className="w-4 h-4 text-slate-950 stroke-[2.5]" />
           </div>
           <div className="leading-tight whitespace-nowrap">
-            <div className="text-sm font-bold text-slate-100 tracking-wide whitespace-nowrap">电路仿真工坊</div>
-            <div className="text-xs text-sky-400/90 font-mono leading-none whitespace-nowrap">Circuit Studio</div>
+            <div className="text-sm font-bold text-slate-100 tracking-wide whitespace-nowrap">{t('brandName')}</div>
+            <div className="text-xs text-sky-400/90 font-mono leading-none whitespace-nowrap">{t('brandSub')}</div>
           </div>
         </div>
 
         <div className="h-5 w-px bg-slate-800 shrink-0" />
 
         <div className="flex items-center gap-1.5 shrink-0">
-          <span className="text-xs text-slate-300 hidden xl:inline whitespace-nowrap shrink-0">模板:</span>
+          <span className="text-xs text-slate-300 hidden xl:inline whitespace-nowrap shrink-0">{t('templateLabel')}</span>
           <select
             value={currentTemplateId}
             onChange={(e) => onSelectTemplate(e.target.value)}
             className="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded px-2 py-1 focus:outline-none focus:border-sky-500 max-w-[175px]"
           >
-            {templates.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
+            {templates.map((tpl) => (
+              <option key={tpl.id} value={tpl.id}>
+                {getTemplateName(tpl.id, tpl.name, locale)}
               </option>
             ))}
           </select>
@@ -136,63 +144,63 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(({
           <ToolBtn
             active={tool === 'select'}
             onClick={() => onChangeTool('select')}
-            title="选择 / 拖动 (V)"
+            title={t('toolSelectTitle')}
           >
             <MousePointer2 className="w-3.5 h-3.5" />
-            <span className="hidden lg:inline">选择</span>
+            <span className="hidden lg:inline">{t('toolSelect')}</span>
           </ToolBtn>
           <ToolBtn
             active={tool === 'wire'}
             onClick={() => onChangeTool('wire')}
-            title="正交连线 (W)"
+            title={t('toolWireTitle')}
           >
             <Waypoints className="w-3.5 h-3.5" />
-            <span className="hidden lg:inline">连线</span>
+            <span className="hidden lg:inline">{t('toolWire')}</span>
           </ToolBtn>
           <ToolBtn
             active={tool === 'probe'}
             onClick={() => onChangeTool('probe')}
-            title="放置电压探针 (P)"
+            title={t('toolProbeTitle')}
           >
             <PlusCircle className="w-3.5 h-3.5" />
-            <span className="hidden lg:inline">探针</span>
+            <span className="hidden lg:inline">{t('toolProbe')}</span>
           </ToolBtn>
           <ToolBtn
             active={tool === 'net_label'}
             onClick={() => onChangeTool('net_label')}
-            title="放置网络标签 (L)"
+            title={t('toolNetTitle')}
           >
             <Tag className="w-3.5 h-3.5" />
-            <span className="hidden lg:inline">标签</span>
+            <span className="hidden lg:inline">{t('toolNet')}</span>
           </ToolBtn>
         </div>
 
         <div className="h-5 w-px bg-slate-800 mx-0.5" />
 
-        <IconBtn onClick={onRotate} disabled={!hasSelection} title="旋转 90° (Space)">
+        <IconBtn onClick={onRotate} disabled={!hasSelection} title={t('rotateTitle')}>
           <RotateCw className="w-3.5 h-3.5" />
         </IconBtn>
-        <IconBtn onClick={onFlip} disabled={!hasSelection} title="左右翻转 (F)">
+        <IconBtn onClick={onFlip} disabled={!hasSelection} title={t('flipHTitle')}>
           <FlipHorizontal2 className="w-3.5 h-3.5" />
         </IconBtn>
-        <IconBtn onClick={onFlipVertical} disabled={!hasSelection} title="上下翻转 (Shift+F)">
+        <IconBtn onClick={onFlipVertical} disabled={!hasSelection} title={t('flipVTitle')}>
           <FlipVertical2 className="w-3.5 h-3.5" />
         </IconBtn>
-        <IconBtn onClick={onDelete} disabled={!hasSelection} title="删除 (Delete)" danger>
+        <IconBtn onClick={onDelete} disabled={!hasSelection} title={t('deleteTitle')} danger>
           <Trash2 className="w-3.5 h-3.5" />
         </IconBtn>
-        <IconBtn onClick={onUndo} disabled={!canUndo} title="撤销 (Ctrl+Z)">
+        <IconBtn onClick={onUndo} disabled={!canUndo} title={t('undoTitle')}>
           <Undo2 className="w-3.5 h-3.5" />
         </IconBtn>
-        <IconBtn onClick={onRedo} disabled={!canRedo} title="重做 (Ctrl+Y)">
+        <IconBtn onClick={onRedo} disabled={!canRedo} title={t('redoTitle')}>
           <Redo2 className="w-3.5 h-3.5" />
         </IconBtn>
         <button
           onClick={onClear}
           className="text-xs px-2 py-1 rounded text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors whitespace-nowrap shrink-0"
-          title="清空画布"
+          title={t('clearTitle')}
         >
-          清空
+          {t('clear')}
         </button>
       </div>
 
@@ -210,13 +218,14 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(({
               }`}
             >
               {m.icon}
-              <span className="hidden xl:inline">{m.label}</span>
+              <span className="hidden xl:inline">{simModeLabels[m.id]}</span>
             </button>
           ))}
         </div>
 
         <button
           onClick={onToggleRun}
+          title={running ? t('pauseTitle') : t('runTitle')}
           className={`flex items-center gap-1 px-2.5 py-1 rounded text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
             running
               ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30'
@@ -224,13 +233,13 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(({
           }`}
         >
           {running ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-          <span>{running ? '运行中' : '暂停'}</span>
+          <span>{running ? t('run') : t('pause')}</span>
         </button>
 
         <select
           value={simSpeed}
           onChange={(e) => onChangeSimSpeed(Number(e.target.value))}
-          title="实时仿真倍速"
+          title={t('speedTitle')}
           className="bg-slate-900 border border-slate-700 text-sky-300 text-xs font-mono rounded px-1.5 py-1 focus:outline-none focus:border-sky-500"
         >
           <option value={0.25}>0.25x</option>
@@ -242,24 +251,24 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(({
         <select
           value={uiScale}
           onChange={(e) => onChangeUiScale(Number(e.target.value))}
-          title="全局界面字号大小"
+          title={t('fontTitle')}
           className="bg-slate-900 border border-slate-700 text-slate-200 text-xs font-sans rounded px-1.5 py-1 focus:outline-none focus:border-sky-500"
         >
-          <option value={16}>标准字</option>
-          <option value={18}>大字</option>
-          <option value={20}>超大字</option>
+          <option value={16}>{locale === 'en' ? 'Normal' : '标准字'}</option>
+          <option value={18}>{locale === 'en' ? 'Large' : '大字'}</option>
+          <option value={20}>{locale === 'en' ? 'XL' : '超大字'}</option>
         </select>
 
-        <IconBtn onClick={onResetTime} title="重置仿真时间与波形">
+        <IconBtn onClick={onResetTime} title={t('resetTimeTitle')}>
           <RotateCcw className="w-3.5 h-3.5" />
         </IconBtn>
 
         <div className="h-5 w-px bg-slate-800" />
 
-        <IconBtn onClick={onSaveJson} title="保存电路 JSON">
+        <IconBtn onClick={onSaveJson} title={t('saveJsonTitle')}>
           <Save className="w-3.5 h-3.5" />
         </IconBtn>
-        <IconBtn onClick={() => fileRef.current?.click()} title="打开电路 JSON">
+        <IconBtn onClick={() => fileRef.current?.click()} title={t('openJsonTitle')}>
           <FolderOpen className="w-3.5 h-3.5" />
         </IconBtn>
         <input
@@ -276,10 +285,17 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(({
         <button
           onClick={onExportBom}
           className="flex items-center gap-1 px-2 py-1 rounded text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition-colors whitespace-nowrap shrink-0"
-          title="导出立创商城 BOM (CSV)"
+          title={t('exportBomTitle')}
         >
           <Download className="w-3.5 h-3.5" />
           <span className="hidden lg:inline">BOM</span>
+        </button>
+        <button
+          onClick={toggleLocale}
+          className="px-2 py-1 rounded text-xs font-mono font-bold bg-slate-900 text-slate-200 border border-slate-700 hover:border-sky-400 hover:text-sky-200 transition-colors whitespace-nowrap shrink-0"
+          title={t('langToggleTitle')}
+        >
+          {t('langToggleLabel')}
         </button>
         <button
           onClick={onToggleAi}
@@ -288,10 +304,10 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(({
               ? 'bg-sky-500 text-slate-950 border-sky-400'
               : 'bg-sky-500/15 text-sky-300 border-sky-500/40 hover:bg-sky-500/25'
           }`}
-          title="展开/收起 AI 电路助手"
+          title={t('aiToggleTitle')}
         >
           <Sparkles className="w-3.5 h-3.5" />
-          <span className="hidden lg:inline">AI 助手</span>
+          <span className="hidden lg:inline">{t('aiAssistant')}</span>
         </button>
       </div>
     </header>

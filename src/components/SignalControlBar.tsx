@@ -4,6 +4,7 @@ import type { CircuitComponent, TransientResult, WaveformType } from '../types/c
 import { formatEngineering } from '../lcsc/parser';
 import { CircuitAudioMonitor } from '../engine/audioSynth';
 import { type LiveSimStore, useOptionalLiveSnapshot } from '../sim/liveStore';
+import { useI18n } from '../i18n';
 
 interface SignalControlBarProps {
   vacComp: CircuitComponent;
@@ -53,7 +54,14 @@ export const SignalControlBar: React.FC<SignalControlBarProps> = ({
   liveStore,
   liveTranResult: liveTranResultProp,
 }) => {
+  const { locale, t } = useI18n();
   const storeLive = useOptionalLiveSnapshot(liveStore);
+  const waveLabels: Record<WaveformType, string> = {
+    sine: t('waveSine'),
+    square: t('waveSquare'),
+    triangle: t('waveTriangle'),
+    noisy_sine: t('waveNoisy'),
+  };
   const liveTranResult = storeLive ? storeLive.liveTranResult : (liveTranResultProp ?? null);
   const freq = vacComp.params.frequency ?? 1000;
   const waveform: WaveformType = vacComp.params.waveform ?? 'sine';
@@ -162,7 +170,7 @@ export const SignalControlBar: React.FC<SignalControlBarProps> = ({
                 : 'text-slate-300 hover:text-white'
             }`}
           >
-            {w.label}
+            {waveLabels[w.id]}
           </button>
         ))}
       </div>
@@ -175,10 +183,10 @@ export const SignalControlBar: React.FC<SignalControlBarProps> = ({
             ? 'bg-emerald-500/25 text-emerald-200 border-emerald-400/60'
             : 'bg-slate-900 text-slate-200 border-slate-600 hover:border-sky-400 hover:text-sky-200'
         }`}
-        title="自动在 100Hz ~ 20kHz 间对数扫频"
+        title={t('sweepTitle')}
       >
         <Activity className="w-3.5 h-3.5" />
-        <span>{autoSweep ? '扫频中' : '扫频'}</span>
+        <span>{autoSweep ? t('sweepActive') : t('sweep')}</span>
       </button>
 
       {/* Safe Web Audio Filter Audition */}
@@ -190,10 +198,10 @@ export const SignalControlBar: React.FC<SignalControlBarProps> = ({
               ? 'bg-violet-500/25 text-violet-200 border-violet-400/60 font-semibold'
               : 'bg-slate-900 text-slate-300 border-slate-700 hover:text-white'
           }`}
-          title="开启浏览器声音实时试听滤波前后变化（默认静音，已限幅保护听力）"
+          title={locale === 'en' ? 'Audition filtered audio (muted by default, safely limited)' : '开启浏览器声音实时试听滤波前后变化（默认静音，已限幅保护听力）'}
         >
           {audioOn ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
-          <span>{audioOn ? '静音' : '试听'}</span>
+          <span>{audioOn ? (locale === 'en' ? 'Mute' : '静音') : (locale === 'en' ? 'Audio' : '试听')}</span>
         </button>
         {audioOn && (
           <button

@@ -256,7 +256,7 @@ export function extractPriceCny(raw) {
   return 0.05;
 }
 
-function inferIcSupply(text) {
+export function inferIcSupply(text) {
   let vNom = 3.3;
   if (/3\.?3\s*v|1\.?71?\s*v|2\s*v~3\.6\s*v|3v~3\.6v|stm32|esp32|nrf52/i.test(text)) vNom = 3.3;
   else if (/5\s*v|4\.5v~16v|4v~6\.5v|ne555|tp4056/i.test(text)) vNom = 5.0;
@@ -268,7 +268,7 @@ function inferIcSupply(text) {
   return { vNom, iSupply, icOutMode: 'pwm', icPwmFreq: 1000, icPwmDuty: 0.5 };
 }
 
-function classifyPart(sub, desc, mpn) {
+export function classifyPart(sub, desc, mpn) {
   const text = `${sub} ${desc} ${mpn}`.toLowerCase();
 
   // 0. DC-DC Switching Regulators (Buck / Boost — Proteus-style 4-pin functional block!)
