@@ -4,6 +4,15 @@ English | [简体中文](./README.zh-CN.md)
 
 A browser-based real-time circuit simulator and SPICE analysis workbench (DC operating point, transient oscilloscope, AC Bode plot, FFT spectrum, parameter sweep & tolerance envelopes). Ships with **21 classic circuit templates**, **75 built-in parts & virtual instruments**, bilingual **EN / 中 UI switching**, and **global component import** via **LCSC Global**, **Mouser Search API**, **SPICE `.model`**, and **BOM CSV**.
 
+![Circuit Studio (English UI)](./docs/screenshots/preview-en.png)
+
+<details>
+<summary>View Chinese UI screenshot / 查看中文界面截图</summary>
+
+![电路仿真工坊（中文界面）](./docs/screenshots/preview-zh.png)
+
+</details>
+
 ---
 
 ## Highlights

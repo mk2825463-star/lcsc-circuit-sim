@@ -4,6 +4,15 @@
 
 基于浏览器的实时交互电路仿真与 SPICE 分析平台（DC 工作点 / 瞬态示波器 / AC 波特图 / FFT 频谱 / 参数扫描与容差分析），内置 **21 套经典电路模板**与 **75 款常用内置料号与虚拟仪表/激励源**，支持界面 **`中 / EN` 双语切换**，并提供 **立创全球库 / LCSC**、**Mouser Search API**、**SPICE `.model` 导入**与 **BOM CSV 导入** 四种海内外元器件入口。
 
+![电路仿真工坊（中文界面）](./docs/screenshots/preview-zh.png)
+
+<details>
+<summary>查看英文界面截图 / View English UI screenshot</summary>
+
+![Circuit Studio (English UI)](./docs/screenshots/preview-en.png)
+
+</details>
+
 ---
 
 ## 核心特性
