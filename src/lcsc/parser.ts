@@ -276,7 +276,12 @@ export function resolveMeterValue(
   return stats.isAc ? { value: stats.rms, suffix: '~' } : { value: stats.avg, suffix: '' };
 }
 
-export function formatComponentValue(type: ComponentType, params: ComponentParams): string {
+export function formatComponentValue(
+  type: ComponentType,
+  params: ComponentParams,
+  locale: 'zh' | 'en' = 'zh',
+): string {
+  const isEn = locale === 'en';
   switch (type) {
     case 'resistor':
       return formatEngineering(params.resistance ?? 1000, 'Ω');
@@ -314,15 +319,15 @@ export function formatComponentValue(type: ComponentType, params: ComponentParam
     case 'diode':
       return `Vf=${(params.vf ?? 0.7).toFixed(2)}V`;
     case 'switch':
-      return params.closed ? '闭合' : '断开';
+      return params.closed ? (isEn ? 'CLOSED' : '闭合') : (isEn ? 'OPEN' : '断开');
     case 'pushbutton':
-      return params.closed ? '按下' : '松开';
+      return params.closed ? (isEn ? 'PRESSED' : '按下') : (isEn ? 'OPEN' : '松开');
     case 'buzzer':
-      return `${formatEngineering(params.resistance ?? 32, 'Ω')} 蜂鸣器`;
+      return `${formatEngineering(params.resistance ?? 32, 'Ω')} ${isEn ? 'Buzzer' : '蜂鸣器'}`;
     case 'ne555':
-      return '555 定时器';
+      return isEn ? '555 Timer' : '555 定时器';
     case 'relay':
-      return `${(params.vPullIn ?? 3.5).toFixed(1)}V 继电器`;
+      return `${(params.vPullIn ?? 3.5).toFixed(1)}V ${isEn ? 'Relay' : '继电器'}`;
     case 'net_label':
       return params.netName || 'NET';
     case 'current_probe':
@@ -338,11 +343,11 @@ export function formatComponentValue(type: ComponentType, params: ComponentParam
     case 'opamp':
       return `GBW ${formatEngineering(params.gbw ?? 1e6, 'Hz')}`;
     case 'logic_not':
-      return `${params.schmitt ? '施密特反相' : '反相器'} ${(params.vHigh ?? 5).toFixed(1).replace(/\.0$/, '')}V`;
+      return `${params.schmitt ? (isEn ? 'Schmitt Inv' : '施密特反相') : (isEn ? 'Inverter' : '反相器')} ${(params.vHigh ?? 5).toFixed(1).replace(/\.0$/, '')}V`;
     case 'logic_buf':
-      return `${params.schmitt ? '施密特缓冲' : '缓冲器'} ${(params.vHigh ?? 5).toFixed(1).replace(/\.0$/, '')}V`;
+      return `${params.schmitt ? (isEn ? 'Schmitt Buf' : '施密特缓冲') : (isEn ? 'Buffer' : '缓冲器')} ${(params.vHigh ?? 5).toFixed(1).replace(/\.0$/, '')}V`;
     case 'logic_gate':
-      return `${(params.gateKind ?? 'nand').toUpperCase()}${params.schmitt ? ' 施密特' : ''} ${(params.vHigh ?? 5).toFixed(1).replace(/\.0$/, '')}V`;
+      return `${(params.gateKind ?? 'nand').toUpperCase()}${params.schmitt ? (isEn ? ' Schmitt' : ' 施密特') : ''} ${(params.vHigh ?? 5).toFixed(1).replace(/\.0$/, '')}V`;
     case 'probe':
       return params.probeName || 'V?';
     case 'ground':

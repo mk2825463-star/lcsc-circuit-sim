@@ -3,7 +3,13 @@ import { CIRCUIT_TEMPLATES } from '../../data/templates';
 import { parseBomCsv, parseCsvRows } from '../bomImport';
 import { SPICE_MODEL_PRESETS, parseSpiceModels, parseSpiceNumber } from '../spiceImport';
 import { solveDC } from '../solver';
-import { I18N_DICTS, TEMPLATE_NAMES_EN } from '../../i18n';
+import {
+  I18N_DICTS,
+  TEMPLATE_DESCRIPTIONS_EN,
+  TEMPLATE_NAMES_EN,
+  localizePartName,
+} from '../../i18n';
+import { formatComponentValue } from '../../lcsc/parser';
 import { normalizeMouserPart } from '../../../server/mouserClient.mjs';
 import type { CircuitDocument, LcscPart } from '../../types/circuit';
 
@@ -168,10 +174,36 @@ describe('i18n dictionary completeness', () => {
     }
   });
 
-  it('provides English translations for all 21 circuit templates', () => {
+  it('provides English translations for all 21 circuit templates and descriptions', () => {
     expect(CIRCUIT_TEMPLATES.length).toBeGreaterThanOrEqual(21);
     for (const tpl of CIRCUIT_TEMPLATES) {
       expect(TEMPLATE_NAMES_EN[tpl.id]).toBeTruthy();
+      expect(TEMPLATE_DESCRIPTIONS_EN[tpl.id]).toBeTruthy();
     }
+  });
+
+  it('localizes switch labels and built-in Chinese part names in English mode', () => {
+    expect(formatComponentValue('switch', { closed: true }, 'en')).toBe('CLOSED');
+    expect(formatComponentValue('switch', { closed: false }, 'en')).toBe('OPEN');
+    expect(formatComponentValue('switch', { closed: true }, 'zh')).toBe('闭合');
+
+    const zhPart: LcscPart = {
+      lcscCode: 'C2286',
+      mpn: 'KT-0603R',
+      name: '红光 LED',
+      manufacturer: 'KENTO',
+      package: '0603',
+      subcategory: 'LED',
+      category: 'diode',
+      description: 'Red LED',
+      priceCny: 0.02,
+      stock: 1000,
+      maxPowerW: 0.1,
+      simType: 'led',
+      defaultParams: { vf: 1.9 },
+      source: 'builtin',
+    };
+    expect(localizePartName(zhPart, 'en')).toBe('KT-0603R (LED)');
+    expect(localizePartName(zhPart, 'zh')).toBe('红光 LED');
   });
 });

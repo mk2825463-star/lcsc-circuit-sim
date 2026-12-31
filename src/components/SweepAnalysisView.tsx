@@ -9,6 +9,7 @@ import {
   type SweepResult,
 } from '../engine/sweep';
 import { formatEngineering } from '../lcsc/parser';
+import { useI18n } from '../i18n';
 
 interface SweepAnalysisViewProps {
   doc: CircuitDocument;
@@ -37,6 +38,8 @@ function useContainerSize(): [React.RefObject<HTMLDivElement>, { w: number; h: n
 }
 
 export const SweepAnalysisView: React.FC<SweepAnalysisViewProps> = ({ doc }) => {
+  const { locale } = useI18n();
+  const isEn = locale === 'en';
   const candidates = useMemo(
     () => doc.components.filter((c) => getSweepableParams(c).length > 0),
     [doc.components],
@@ -146,7 +149,10 @@ export const SweepAnalysisView: React.FC<SweepAnalysisViewProps> = ({ doc }) => 
       >
         {!result || !result.ok || !bounds ? (
           <div className="h-full flex items-center justify-center text-xs text-slate-400">
-            {result?.error || '在右侧选择元器件与分析类型，点击「执行扫描」叠画对比曲线'}
+            {result?.error ||
+              (isEn
+                ? 'Pick a component and analysis type on the right, then click Run to overlay curves.'
+                : '在右侧选择元器件与分析类型，点击「执行扫描」叠画对比曲线')}
           </div>
         ) : (
           <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="block">
@@ -237,13 +243,13 @@ export const SweepAnalysisView: React.FC<SweepAnalysisViewProps> = ({ doc }) => 
             onClick={() => setMode('sweep')}
             className={`flex-1 py-1 rounded ${mode === 'sweep' ? 'bg-sky-500/20 text-sky-200 font-semibold' : 'text-slate-400'}`}
           >
-            参数扫描
+            {isEn ? 'Param Sweep' : '参数扫描'}
           </button>
           <button
             onClick={() => setMode('tolerance')}
             className={`flex-1 py-1 rounded ${mode === 'tolerance' ? 'bg-amber-500/20 text-amber-200 font-semibold' : 'text-slate-400'}`}
           >
-            容差包络
+            {isEn ? 'Tolerance' : '容差包络'}
           </button>
         </div>
 
@@ -264,8 +270,8 @@ export const SweepAnalysisView: React.FC<SweepAnalysisViewProps> = ({ doc }) => 
             onChange={(e) => setAnalysis(e.target.value as 'ac' | 'tran')}
             className="bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-slate-100"
           >
-            <option value="ac">AC 波特图</option>
-            <option value="tran">瞬态波形</option>
+            <option value="ac">{isEn ? 'AC Bode' : 'AC 波特图'}</option>
+            <option value="tran">{isEn ? 'Transient' : '瞬态波形'}</option>
           </select>
         </div>
 
@@ -277,7 +283,7 @@ export const SweepAnalysisView: React.FC<SweepAnalysisViewProps> = ({ doc }) => 
           >
             {probeNames.map((n) => (
               <option key={n} value={n}>
-                观测探针: {n}
+                {isEn ? 'Probe' : '观测探针'}: {n}
               </option>
             ))}
           </select>
@@ -307,7 +313,7 @@ export const SweepAnalysisView: React.FC<SweepAnalysisViewProps> = ({ doc }) => 
           className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded bg-sky-500/25 hover:bg-sky-500/35 border border-sky-400/60 text-sky-100 font-semibold disabled:opacity-40"
         >
           <Play className="w-3.5 h-3.5" />
-          <span>{mode === 'sweep' ? '执行参数扫描' : '运行容差分析'}</span>
+          <span>{mode === 'sweep' ? (isEn ? 'Run Sweep' : '执行参数扫描') : (isEn ? 'Run Tolerance' : '运行容差分析')}</span>
         </button>
 
         {result?.ok && (

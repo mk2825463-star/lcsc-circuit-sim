@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { TransientResult } from '../types/circuit';
 import { computeFFT } from '../engine/signalAnalysis';
 import { formatEngineering } from '../lcsc/parser';
+import { useI18n } from '../i18n';
 
 interface FftSpectrumViewProps {
   result: TransientResult | null;
@@ -30,6 +31,8 @@ function useContainerSize(): [React.RefObject<HTMLDivElement>, { w: number; h: n
 }
 
 export const FftSpectrumView: React.FC<FftSpectrumViewProps> = ({ result }) => {
+  const { locale } = useI18n();
+  const isEn = locale === 'en';
   const [selectedName, setSelectedName] = useState<string>('');
   const [removeDc, setRemoveDc] = useState(true);
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
@@ -52,7 +55,9 @@ export const FftSpectrumView: React.FC<FftSpectrumViewProps> = ({ result }) => {
   if (!result || !result.ok || !trace || !fft || fft.freqs.length < 4) {
     return (
       <div className="h-full flex items-center justify-center text-xs text-slate-500">
-        暂无足够的波形采样用于 FFT 频谱分析，请先运行瞬态仿真或等待实时采样累积。
+        {isEn
+          ? 'Not enough waveform samples for FFT yet. Run transient simulation or wait for live samples.'
+          : '暂无足够的波形采样用于 FFT 频谱分析，请先运行瞬态仿真或等待实时采样累积。'}
       </div>
     );
   }
@@ -186,7 +191,7 @@ export const FftSpectrumView: React.FC<FftSpectrumViewProps> = ({ result }) => {
             onChange={(e) => setRemoveDc(e.target.checked)}
             className="accent-sky-400"
           />
-          <span>去直流分量 (DC Removal)</span>
+          <span>{isEn ? 'DC Removal' : '去直流分量 (DC Removal)'}</span>
         </label>
 
         {hoverIdx !== null && fft.freqs[hoverIdx] !== undefined && (
@@ -197,21 +202,21 @@ export const FftSpectrumView: React.FC<FftSpectrumViewProps> = ({ result }) => {
 
         <div className="p-2 rounded bg-slate-900 border border-slate-700/80 space-y-1 font-mono">
           <div className="flex justify-between">
-            <span className="text-slate-400 font-sans">基频 f₁</span>
+            <span className="text-slate-400 font-sans">{isEn ? 'Fundamental f₁' : '基频 f₁'}</span>
             <span className="text-sky-300 font-bold">{formatEngineering(fft.fundamentalHz, 'Hz', 3)}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-slate-400 font-sans">基波幅值</span>
+            <span className="text-slate-400 font-sans">{isEn ? 'Fund. Mag' : '基波幅值'}</span>
             <span className="text-emerald-300">{fft.fundamentalDb.toFixed(1)} dB</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-slate-400 font-sans">THD 失真</span>
+            <span className="text-slate-400 font-sans">{isEn ? 'THD' : 'THD 失真'}</span>
             <span className="text-amber-300 font-bold">{fft.thdPct.toFixed(1)}%</span>
           </div>
         </div>
 
         <div className="space-y-1">
-          <div className="text-slate-400 font-semibold">各次谐波</div>
+          <div className="text-slate-400 font-semibold">{isEn ? 'Harmonics' : '各次谐波'}</div>
           {fft.harmonics.map((h) => (
             <div
               key={h.order}

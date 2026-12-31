@@ -24,7 +24,7 @@ import {
   mergeCustomParts,
   removeCustomPart,
 } from '../sim/customPartsStore';
-import { useI18n } from '../i18n';
+import { useI18n, localizePartName } from '../i18n';
 import { SymbolGraphic } from './symbols';
 
 const MOUSER_KEY_STORAGE = 'circuit_studio_mouser_key';
@@ -885,11 +885,11 @@ export const LcscLibraryPanel: React.FC<LcscLibraryPanelProps> = React.memo(({
                       </div>
                     </div>
                     <div className="text-sm font-bold font-sans text-white truncate mt-1 group-hover:text-sky-200">
-                      {part.name}
+                      {localizePartName(part, locale)}
                     </div>
                     <div className="flex items-center justify-between mt-1 text-xs font-mono tabular-nums">
                       <span className="text-sky-300 font-medium">
-                        {formatComponentValue(part.simType, part.defaultParams)}
+                        {formatComponentValue(part.simType, part.defaultParams, locale)}
                       </span>
                       {part.source === 'virtual' ? (
                         <span className="font-sans text-violet-300">

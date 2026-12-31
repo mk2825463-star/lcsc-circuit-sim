@@ -90,6 +90,7 @@ export const InstrumentDock: React.FC<InstrumentDockProps> = ({
   onExportBom,
 }) => {
   const { locale, t } = useI18n();
+  const isEnGlobal = locale === 'en';
   const [copied, setCopied] = useState(false);
   const [scopeSource, setScopeSource] = useState<'live' | 'shot'>('live');
   const [ordering, setOrdering] = useState(false);
@@ -225,16 +226,16 @@ export const InstrumentDock: React.FC<InstrumentDockProps> = ({
       });
       const data = await res.json();
       if (res.status === 401 || data?.needsAuth) {
-        setOrderMsg('请先点击左侧「立创官方登录」完成授权');
+        setOrderMsg(isEnGlobal ? 'Please sign in to LCSC OAuth first' : '请先点击左侧「立创官方登录」完成授权');
         window.open('/api/lcsc/oauth/start', 'lcsc_oauth', 'width=560,height=680');
       } else if (data?.ok && data.pcUrl) {
         window.open(data.pcUrl, '_blank', 'noopener,noreferrer');
-        setOrderMsg('已在新标签打开立创现货下单页');
+        setOrderMsg(isEnGlobal ? 'Opened LCSC pre-order page' : '已在新标签打开立创现货下单页');
       } else {
-        setOrderMsg(data?.error || '生成下单链接失败');
+        setOrderMsg(data?.error || (isEnGlobal ? 'Failed to create order link' : '生成下单链接失败'));
       }
     } catch {
-      setOrderMsg('下单链接生成失败，请检查代理');
+      setOrderMsg(isEnGlobal ? 'Order link failed; check proxy' : '下单链接生成失败，请检查代理');
     } finally {
       setOrdering(false);
     }
@@ -264,7 +265,7 @@ export const InstrumentDock: React.FC<InstrumentDockProps> = ({
       {!collapsed && (
         <div
           onMouseDown={handleResizeStart}
-          title="上下拖动调整仪器栏高度"
+          title={isEnGlobal ? 'Drag to resize instrument dock' : '上下拖动调整仪器栏高度'}
           className="absolute -top-1 left-0 right-0 h-2 cursor-row-resize z-20 group flex items-center justify-center"
         >
           <div className="w-16 h-1 rounded-full bg-slate-700/0 group-hover:bg-sky-400/70 transition-colors" />
@@ -296,20 +297,22 @@ export const InstrumentDock: React.FC<InstrumentDockProps> = ({
         <div className="flex items-center gap-1 shrink-0">
           {(activeTab === 'tran' || activeTab === 'ac') && !collapsed && (
             <span className="hidden lg:inline text-xs text-slate-300 mr-2">
-              滚轮缩放时间/频率 · Shift+滚轮缩放幅值 · 拖动平移 · 双击还原
+              {isEnGlobal
+                ? 'Scroll: Zoom X · Shift+Scroll: Zoom Y · Drag: Pan · Dbl-click: Reset'
+                : '滚轮缩放时间/频率 · Shift+滚轮缩放幅值 · 拖动平移 · 双击还原'}
             </span>
           )}
           <button
             onClick={toggleMaximize}
             className="p-1 text-slate-400 hover:text-sky-300 rounded hover:bg-slate-800"
-            title={maximized ? '还原高度' : '放大仪器栏'}
+            title={maximized ? (isEnGlobal ? 'Restore height' : '还原高度') : (isEnGlobal ? 'Maximize dock' : '放大仪器栏')}
           >
             {maximized ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
           </button>
           <button
             onClick={onToggleCollapse}
             className="p-1 text-slate-400 hover:text-slate-200 rounded hover:bg-slate-800"
-            title={collapsed ? '展开虚拟仪器栏' : '折叠虚拟仪器栏'}
+            title={collapsed ? t('expandDock') : t('collapseDock')}
           >
             {collapsed ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </button>
@@ -410,13 +413,13 @@ export const InstrumentDock: React.FC<InstrumentDockProps> = ({
                   onClick={handleCopySpice}
                   className="flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-slate-800 text-slate-200 hover:bg-slate-700"
                 >
-                  <ClipboardCopy className="w-3 h-3" /> {copied ? '已复制' : '复制网表'}
+                  <ClipboardCopy className="w-3 h-3" /> {copied ? (isEnGlobal ? 'Copied' : '已复制') : (isEnGlobal ? 'Copy Netlist' : '复制网表')}
                 </button>
                 <button
                   onClick={handleDownloadSpice}
                   className="flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-sky-500/20 text-sky-300 border border-sky-500/30 hover:bg-sky-500/30"
                 >
-                  <Download className="w-3 h-3" /> 下载 .cir
+                  <Download className="w-3 h-3" /> {isEnGlobal ? 'Download .cir' : '下载 .cir'}
                 </button>
               </div>
               <pre className="flex-1 overflow-auto bg-[#0b0f17] border border-slate-800 rounded p-2.5 text-xs font-mono text-cyan-200/90 leading-relaxed select-text">
@@ -457,6 +460,8 @@ const OscilloscopeView: React.FC<{
   onChangeScopeSource: (src: 'live' | 'shot') => void;
   busy?: boolean;
 }> = ({ result, scopeSource, onChangeScopeSource, busy = false }) => {
+  const { locale, t } = useI18n();
+  const isEn = locale === 'en';
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [splitChannels, setSplitChannels] = useState<boolean>(false);
   const [acCoupling, setAcCoupling] = useState<boolean>(false);
@@ -692,8 +697,8 @@ const OscilloscopeView: React.FC<{
       <div className="h-full flex flex-col items-center justify-center gap-2 text-xs text-slate-500">
         <div>
           {busy
-            ? '后台 Worker 计算单次抓取波形中...'
-            : result?.error || '暂无瞬态波形数据，请在电路中放置电压探针并点击运行。'}
+            ? t('scopeTranBusyMsg')
+            : result?.error || t('scopeTranEmpty')}
         </div>
         <div className="flex gap-1">
           <button
@@ -704,7 +709,7 @@ const OscilloscopeView: React.FC<{
                 : 'bg-slate-900 text-slate-400 border-slate-700'
             }`}
           >
-            实时滚动
+            {isEn ? 'Live' : '实时滚动'}
           </button>
           <button
             onClick={() => onChangeScopeSource('shot')}
@@ -714,7 +719,7 @@ const OscilloscopeView: React.FC<{
                 : 'bg-slate-900 text-slate-400 border-slate-700'
             }`}
           >
-            单次抓取
+            {t('scopeShot')}
           </button>
         </div>
       </div>
@@ -1181,11 +1186,11 @@ const OscilloscopeView: React.FC<{
         {inspectHit && (
           <div className="absolute top-2 left-16 flex items-center gap-2 bg-slate-900/95 border border-yellow-400/70 rounded px-2.5 py-1 text-xs font-mono text-yellow-200 pointer-events-none">
             <span className="font-sans font-semibold">
-              交点 {inspectHit.traceA} × {inspectHit.traceB}
+              {isEn ? 'Intersect' : '交点'} {inspectHit.traceA} × {inspectHit.traceB}
             </span>
             <span>t = {formatEngineering(inspectHit.t, 's', 4)}</span>
             <span className="text-emerald-300 font-bold">V = {inspectHit.v.toFixed(3)}V</span>
-            {inspectIsPinned && <span className="text-[11px] text-slate-300 font-sans">已锁定(点击取消)</span>}
+            {inspectIsPinned && <span className="text-[11px] text-slate-300 font-sans">{isEn ? 'Pinned (click to unpin)' : '已锁定(点击取消)'}</span>}
           </div>
         )}
 
@@ -1226,9 +1231,9 @@ const OscilloscopeView: React.FC<{
             className={`px-1.5 py-0.5 rounded text-[11px] border ${
               splitChannels ? 'bg-emerald-500/25 text-emerald-200 border-emerald-400/50' : 'text-slate-400 border-transparent hover:text-slate-100'
             }`}
-            title="每个通道独立纵轴自动缩放（小信号不再被大信号压扁）"
+            title={isEn ? 'Independent auto-scaling Y axis per channel' : '每个通道独立纵轴自动缩放（小信号不再被大信号压扁）'}
           >
-            独立纵轴
+            {isEn ? 'Split Y' : '独立纵轴'}
           </button>
           <button
             onClick={() => {
@@ -1238,23 +1243,23 @@ const OscilloscopeView: React.FC<{
             className={`px-1.5 py-0.5 rounded text-[11px] border ${
               acCoupling ? 'bg-amber-500/25 text-amber-200 border-amber-400/50' : 'text-slate-400 border-transparent hover:text-slate-100'
             }`}
-            title="AC耦合：去掉直流偏置，只看交流起伏"
+            title={isEn ? 'AC coupling: remove DC offset' : 'AC耦合：去掉直流偏置，只看交流起伏'}
           >
-            AC耦合
+            {isEn ? 'AC' : 'AC耦合'}
           </button>
           <button
             onClick={() => setCursorsOn((v) => !v)}
             className={`px-1.5 py-0.5 rounded text-[11px] border ${
               cursorsOn ? 'bg-cyan-500/25 text-cyan-200 border-cyan-400/50' : 'text-slate-400 border-transparent hover:text-slate-100'
             }`}
-            title="开启/关闭 T1/T2 测量游标"
+            title={isEn ? 'Toggle T1/T2 measurement cursors' : '开启/关闭 T1/T2 测量游标'}
           >
-            游标
+            {isEn ? 'Cursors' : '游标'}
           </button>
           <button
             onClick={() => setXZoom((z) => Math.max(1, z / 1.4))}
             className="p-0.5 text-slate-400 hover:text-slate-100"
-            title="横向缩小"
+            title={isEn ? 'Zoom out X' : '横向缩小'}
           >
             <ZoomOut className="w-3 h-3" />
           </button>
@@ -1262,7 +1267,7 @@ const OscilloscopeView: React.FC<{
           <button
             onClick={() => setXZoom((z) => Math.min(20, z * 1.4))}
             className="p-0.5 text-slate-400 hover:text-slate-100"
-            title="横向放大"
+            title={isEn ? 'Zoom in X' : '横向放大'}
           >
             <ZoomIn className="w-3 h-3" />
           </button>
@@ -1270,7 +1275,7 @@ const OscilloscopeView: React.FC<{
             <button
               onClick={resetZoom}
               className="p-0.5 text-amber-300 hover:text-amber-200 border-l border-slate-700 pl-1 ml-0.5"
-              title="还原缩放"
+              title={isEn ? 'Reset zoom' : '还原缩放'}
             >
               <RotateCcw className="w-3 h-3" />
             </button>
@@ -1289,7 +1294,7 @@ const OscilloscopeView: React.FC<{
                 : 'text-slate-400 hover:text-slate-200 border border-transparent'
             }`}
           >
-            ● 实时滚动
+            {t('scopeLive')}
           </button>
           <button
             onClick={() => onChangeScopeSource('shot')}
@@ -1299,14 +1304,14 @@ const OscilloscopeView: React.FC<{
                 : 'text-slate-400 hover:text-slate-200 border border-transparent'
             }`}
           >
-            {busy && scopeSource === 'shot' ? '计算中…' : '单次抓取'}
+            {busy && scopeSource === 'shot' ? t('scopeBusy') : t('scopeShot')}
           </button>
         </div>
 
         {/* Trigger Controls */}
         <div className="p-1.5 rounded bg-slate-900 border border-slate-800 space-y-1 text-xs">
           <div className="flex items-center justify-between gap-1">
-            <span className="text-slate-400 shrink-0">触发</span>
+            <span className="text-slate-400 shrink-0">{isEn ? 'Trig' : '触发'}</span>
             <div className="flex gap-0.5">
               {(['auto', 'rising', 'falling'] as const).map((m) => (
                 <button
@@ -1318,7 +1323,11 @@ const OscilloscopeView: React.FC<{
                       : 'text-slate-400 border-transparent hover:text-slate-200'
                   }`}
                 >
-                  {m === 'auto' ? '自动' : m === 'rising' ? '上升↗' : '下降↘'}
+                  {m === 'auto'
+                    ? isEn ? 'Auto' : '自动'
+                    : m === 'rising'
+                      ? isEn ? 'Rise↗' : '上升↗'
+                      : isEn ? 'Fall↘' : '下降↘'}
                 </button>
               ))}
             </div>
@@ -1340,7 +1349,7 @@ const OscilloscopeView: React.FC<{
                 value={trigLevel}
                 onChange={(e) => setTrigLevel(parseFloat(e.target.value) || 0)}
                 className="w-14 bg-slate-950 border border-slate-700 rounded px-1 py-0.5 text-[11px] font-mono text-amber-300"
-                title="触发电平 (V)"
+                title={isEn ? 'Trigger level (V)' : '触发电平 (V)'}
               />
             </div>
           )}
@@ -1349,13 +1358,13 @@ const OscilloscopeView: React.FC<{
         {/* Differential Probe Pair Selector */}
         {result.traces.length >= 2 && (
           <div className="flex items-center gap-1 bg-slate-900 border border-slate-800 rounded px-1.5 py-1 text-[11px]">
-            <span className="text-fuchsia-300 shrink-0">差分</span>
+            <span className="text-fuchsia-300 shrink-0">{isEn ? 'Diff' : '差分'}</span>
             <select
               value={diffA}
               onChange={(e) => setDiffA(e.target.value)}
               className="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded px-1 py-0.5 font-mono text-slate-200"
             >
-              <option value="">无</option>
+              <option value="">{isEn ? 'None' : '无'}</option>
               {result.traces.map((tr) => (
                 <option key={tr.name} value={tr.name}>{tr.name}</option>
               ))}
@@ -1366,7 +1375,7 @@ const OscilloscopeView: React.FC<{
               onChange={(e) => setDiffB(e.target.value)}
               className="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded px-1 py-0.5 font-mono text-slate-200"
             >
-              <option value="">无</option>
+              <option value="">{isEn ? 'None' : '无'}</option>
               {result.traces.map((tr) => (
                 <option key={tr.name} value={tr.name}>{tr.name}</option>
               ))}
@@ -1377,7 +1386,7 @@ const OscilloscopeView: React.FC<{
         {inspectT !== null && (
           <div className="text-xs font-mono text-sky-300 bg-slate-900 rounded px-2 py-1 border border-slate-800 flex items-center justify-between">
             <span>t = {formatEngineering(inspectT, 's', 4)}</span>
-            {inspectHit && <span className="text-yellow-300 text-[11px]">交点</span>}
+            {inspectHit && <span className="text-yellow-300 text-[11px]">{isEn ? 'Cross' : '交点'}</span>}
           </div>
         )}
         {dispVoltageTraces.map((tr) => {
@@ -1415,7 +1424,9 @@ const OscilloscopeView: React.FC<{
         {/* Branch Current Trace Chips */}
         {trigWindow.currentTraces.length > 0 && (
           <div className="pt-1 space-y-1">
-            <div className="text-[11px] text-slate-400 font-sans">电流波形 (虚线 · 自动量程 nA/µA/mA/A)</div>
+            <div className="text-[11px] text-slate-400 font-sans">
+              {isEn ? 'Current Traces (dashed · auto nA/µA/mA/A)' : '电流波形 (虚线 · 自动量程 nA/µA/mA/A)'}
+            </div>
             <div className="flex flex-wrap gap-1">
               {trigWindow.currentTraces.map((tr) => {
                 const active = enabledCurrents.has(tr.name);
@@ -1465,6 +1476,8 @@ const BodePlotView: React.FC<{ result: ACResult | null; busy?: boolean }> = ({
   result,
   busy = false,
 }) => {
+  const { locale, t } = useI18n();
+  const isEn = locale === 'en';
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const [chartRef, size] = useContainerSize();
 
@@ -1585,7 +1598,7 @@ const BodePlotView: React.FC<{ result: ACResult | null; busy?: boolean }> = ({
   if (!result || !result.ok || result.frequencies.length === 0) {
     return (
       <div className="h-full flex items-center justify-center text-xs text-slate-500">
-        {busy ? '后台 Worker 计算交流扫频中...' : result?.error || '暂无 AC 波特图数据。'}
+        {busy ? t('scopeAcBusyMsg') : result?.error || t('scopeAcEmpty')}
       </div>
     );
   }
@@ -1802,7 +1815,7 @@ const BodePlotView: React.FC<{ result: ACResult | null; busy?: boolean }> = ({
               }
             }}
             className="p-0.5 text-slate-400 hover:text-slate-100"
-            title="频率轴缩小"
+            title={isEn ? 'Zoom out frequency' : '频率轴缩小'}
           >
             <ZoomOut className="w-3 h-3" />
           </button>
@@ -1815,7 +1828,7 @@ const BodePlotView: React.FC<{ result: ACResult | null; busy?: boolean }> = ({
               setLogRange({ min: nMin, max: nMin + nextSpan });
             }}
             className="p-0.5 text-slate-400 hover:text-slate-100"
-            title="频率轴放大"
+            title={isEn ? 'Zoom in frequency' : '频率轴放大'}
           >
             <ZoomIn className="w-3 h-3" />
           </button>
@@ -1823,7 +1836,7 @@ const BodePlotView: React.FC<{ result: ACResult | null; busy?: boolean }> = ({
             <button
               onClick={resetZoom}
               className="p-0.5 text-amber-300 hover:text-amber-200 border-l border-slate-700 pl-1 ml-0.5"
-              title="还原缩放"
+              title={isEn ? 'Reset zoom' : '还原缩放'}
             >
               <RotateCcw className="w-3 h-3" />
             </button>
@@ -1833,7 +1846,7 @@ const BodePlotView: React.FC<{ result: ACResult | null; busy?: boolean }> = ({
 
       {/* Info sidebar */}
       <div className="w-[240px] shrink-0 border-l border-slate-800 p-2 overflow-y-auto space-y-1.5 text-[0.8125rem] font-sans">
-        <div className="text-slate-400 text-xs">实线: 增益(dB) · 虚线: 相位(°)</div>
+        <div className="text-slate-400 text-xs">{isEn ? 'Solid: Gain (dB) · Dashed: Phase (°)' : '实线: 增益(dB) · 虚线: 相位(°)'}</div>
         {hoverIdx !== null && (
           <div className="bg-slate-900 rounded px-2 py-1 border border-slate-800 text-sky-300">
             f = {formatEngineering(result.frequencies[hoverIdx], 'Hz', 3)}
@@ -1844,9 +1857,9 @@ const BodePlotView: React.FC<{ result: ACResult | null; busy?: boolean }> = ({
             <div className="font-bold" style={{ color: tr.color }}>
               {tr.name}
             </div>
-            <div className="text-slate-200">低频增益: {tr.lowFreqGainDb.toFixed(2)} dB</div>
+            <div className="text-slate-200">{isEn ? 'Low-freq Gain' : '低频增益'}: {tr.lowFreqGainDb.toFixed(2)} dB</div>
             {tr.cutoffHz !== undefined && (
-              <div className="text-amber-300">-3dB 截止: {formatEngineering(tr.cutoffHz, 'Hz', 3)}</div>
+              <div className="text-amber-300">{isEn ? '-3dB Cutoff' : '-3dB 截止'}: {formatEngineering(tr.cutoffHz, 'Hz', 3)}</div>
             )}
             {hoverIdx !== null && (
               <div className="text-slate-200">
@@ -1862,10 +1875,12 @@ const BodePlotView: React.FC<{ result: ACResult | null; busy?: boolean }> = ({
 
 /* =================== DC OP TABLE =================== */
 const DCOpView: React.FC<{ result: DCResult | null }> = ({ result }) => {
+  const { locale } = useI18n();
+  const isEn = locale === 'en';
   if (!result || !result.ok) {
     return (
       <div className="h-full flex items-center justify-center text-xs text-slate-500">
-        {result?.error || '暂无直流工作点数据。'}
+        {result?.error || (isEn ? 'No DC operating point data.' : '暂无直流工作点数据。')}
       </div>
     );
   }
@@ -1878,9 +1893,9 @@ const DCOpView: React.FC<{ result: DCResult | null }> = ({ result }) => {
   return (
     <div className="h-full flex gap-2 p-2 min-h-0">
       <div className="w-[196px] shrink-0 bg-[#0b0f17] border border-slate-800 rounded p-2 overflow-y-auto space-y-1.5">
-        <div className="text-xs font-semibold text-slate-300 mb-1">探针节点电位</div>
+        <div className="text-xs font-semibold text-slate-300 mb-1">{isEn ? 'Probe Node Voltages' : '探针节点电位'}</div>
         {probeEntries.length === 0 ? (
-          <div className="text-xs text-slate-500">未放置探针</div>
+          <div className="text-xs text-slate-500">{isEn ? 'No probes placed' : '未放置探针'}</div>
         ) : (
           probeEntries.map(([name, v]) => (
             <div
@@ -1893,15 +1908,15 @@ const DCOpView: React.FC<{ result: DCResult | null }> = ({ result }) => {
           ))
         )}
         <div className="pt-2 border-t border-slate-800 space-y-1 text-xs font-sans">
-          <div className="font-semibold text-slate-300">SOA 降额体检</div>
+          <div className="font-semibold text-slate-300">{isEn ? 'SOA Health Check' : 'SOA 降额体检'}</div>
           <div className="flex justify-between">
-            <span className="text-emerald-400">安全 {safeCount}</span>
-            <span className="text-amber-300">预警 {warnCount}</span>
-            <span className="text-rose-400">过载 {overCount}</span>
+            <span className="text-emerald-400">{isEn ? 'Safe' : '安全'} {safeCount}</span>
+            <span className="text-amber-300">{isEn ? 'Warn' : '预警'} {warnCount}</span>
+            <span className="text-rose-400">{isEn ? 'Over' : '过载'} {overCount}</span>
           </div>
         </div>
         <div className="pt-1 text-xs text-slate-500 font-mono">
-          迭代: {result.iterations} 次 · {result.converged ? '已收敛' : '近似'}
+          {isEn ? 'Iters' : '迭代'}: {result.iterations} · {result.converged ? (isEn ? 'Converged' : '已收敛') : (isEn ? 'Approx' : '近似')}
         </div>
       </div>
 
@@ -1909,13 +1924,13 @@ const DCOpView: React.FC<{ result: DCResult | null }> = ({ result }) => {
         <table className="w-full text-[0.8125rem] font-mono">
           <thead className="bg-slate-900 text-slate-400 sticky top-0">
             <tr>
-              <th className="text-left px-2.5 py-1.5">位号</th>
-              <th className="text-left px-2.5 py-1.5">类型</th>
-              <th className="text-right px-2.5 py-1.5">压降</th>
-              <th className="text-right px-2.5 py-1.5">电流</th>
-              <th className="text-right px-2.5 py-1.5">耗散功率</th>
-              <th className="text-right px-2.5 py-1.5">降额%</th>
-              <th className="text-center px-2.5 py-1.5">状态 / 建议</th>
+              <th className="text-left px-2.5 py-1.5">{isEn ? 'Ref' : '位号'}</th>
+              <th className="text-left px-2.5 py-1.5">{isEn ? 'Type' : '类型'}</th>
+              <th className="text-right px-2.5 py-1.5">{isEn ? 'Vdrop' : '压降'}</th>
+              <th className="text-right px-2.5 py-1.5">{isEn ? 'Current' : '电流'}</th>
+              <th className="text-right px-2.5 py-1.5">{isEn ? 'Power' : '耗散功率'}</th>
+              <th className="text-right px-2.5 py-1.5">{isEn ? 'Derate%' : '降额%'}</th>
+              <th className="text-center px-2.5 py-1.5">{isEn ? 'Status / Advice' : '状态 / 建议'}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-800/80">
@@ -1938,14 +1953,14 @@ const DCOpView: React.FC<{ result: DCResult | null }> = ({ result }) => {
                 <td className="px-2.5 py-1.5 text-center" title={r.soa?.recommendation}>
                   {r.overloaded || r.soa?.status === 'overload' ? (
                     <span className="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-xs font-bold">
-                      过载
+                      {isEn ? 'Overload' : '过载'}
                     </span>
                   ) : r.soa?.status === 'warning' ? (
                     <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-xs font-bold">
-                      预警
+                      {isEn ? 'Warn' : '预警'}
                     </span>
                   ) : (
-                    <span className="text-emerald-400/80 text-xs">安全</span>
+                    <span className="text-emerald-400/80 text-xs">{isEn ? 'Safe' : '安全'}</span>
                   )}
                 </td>
               </tr>

@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import type { ComponentType, LcscPart } from '../types/circuit';
 
 export type Locale = 'zh' | 'en';
 
@@ -28,11 +29,98 @@ export const TEMPLATE_NAMES_EN: Record<string, string> = {
   'amp-schmitt-5pin': '2-Stage Amp + 5-Pin Comparator',
 };
 
+export const TEMPLATE_DESCRIPTIONS_EN: Record<string, string> = {
+  'ams1117-ldo': 'Click switch SW1 to toggle the 3.3V load and red LED in real time; inspect LDO power dissipation and package thermal load.',
+  'rc-lowpass': 'Live sine wave through an RC low-pass filter showing attenuation and phase shift; switch to AC Bode Plot to see the -3dB cutoff (~1591 Hz).',
+  'lm358-amp': 'Rf = 10kΩ, Rg = 1kΩ non-inverting amplifier boosting 0.5V to 5.5V (theoretical gain +20.83 dB).',
+  'nmos-led': 'Toggle SW1 to drive the AO3400A gate high/low: 5V saturates the NMOS to light the green LED; pull-down keeps it off.',
+  'diode-rectifier': 'Schottky half-wave rectifier with smoothing capacitor showing ripple and forward drop.',
+  'zener-pot': 'Drag the potentiometer wiper to sweep input voltage and watch the 5.1V Zener clamp the output.',
+  'rc-highpass': 'RC high-pass filter attenuating low frequencies while passing high frequencies; check cutoff in AC Bode Plot.',
+  'rlc-bandpass': 'Series RLC resonant band-pass filter peaking near resonance; inspect Q-factor and phase in AC Bode Plot.',
+  'sallen-key-lpf': 'Second-order active Sallen-Key low-pass filter with steeper -40 dB/decade roll-off.',
+  'bjt-switch': 'Click SW1 to switch base drive to the S8050 NPN transistor controlling the LED load.',
+  'bridge-rectifier': 'Full-wave Schottky bridge rectifier with smoothing capacitor producing double-frequency ripple.',
+  'stm32-ldo-pwm': 'STM32F103 MCU powered via AMS1117-3.3 outputting PWM to drive an LED load.',
+  'pmos-reverse-protect': 'Low-loss PMOS reverse polarity protection stage blocking reverse voltage.',
+  'buck-converter': '12V-to-5V functional Buck DC-DC converter showing efficiency and power balance.',
+  'ne555-astable': '8-pin NE555 astable multivibrator generating continuous square-wave pulses.',
+  'schmitt-trigger': 'Inverting Schmitt trigger cleaning noisy input signals with hysteresis thresholds.',
+  'hbridge-driver': '4-MOSFET H-bridge reversing current direction across the load via switches.',
+  'diff-amp': 'LM358 differential amplifier rejecting common-mode voltage and amplifying V1 − V2.',
+  'cr2032-low-power': 'CR2032 coin-cell circuit with 1Ω low-power current probe measuring µA-level standby current.',
+  'piezo-preamp': 'High-impedance preamp amplifying small signals from a piezo ceramic disc; click the piezo element to tap it.',
+  'amp-schmitt-5pin': 'Two-stage preamp feeding a 5-pin Schmitt comparator with real V+/V− supply rails and positive-feedback latching.',
+};
+
+const COMP_TYPE_LABELS_EN: Record<ComponentType, string> = {
+  resistor: 'Resistor',
+  capacitor: 'Capacitor',
+  inductor: 'Inductor',
+  diode: 'Diode',
+  led: 'LED',
+  zener: 'Zener Diode',
+  nmos: 'NMOS',
+  pmos: 'PMOS',
+  npn: 'NPN BJT',
+  pnp: 'PNP BJT',
+  opamp: 'Op-Amp',
+  logic_not: 'Inverter',
+  logic_buf: 'Buffer',
+  logic_gate: 'Logic Gate',
+  ldo: 'LDO Regulator',
+  dcdc: 'DC-DC Converter',
+  ic_generic: 'IC',
+  potentiometer: 'Potentiometer',
+  switch: 'Switch',
+  pushbutton: 'Pushbutton',
+  buzzer: 'Buzzer',
+  ne555: '555 Timer',
+  relay: 'Relay',
+  net_label: 'Net Label',
+  current_probe: 'Current Probe',
+  voltmeter: 'Voltmeter',
+  vdc: 'DC Voltage Source',
+  vac: 'AC Signal Source',
+  idc: 'DC Current Source',
+  battery: 'Battery',
+  piezo: 'Piezo Element',
+  ground: 'Ground',
+  probe: 'Voltage Probe',
+};
+
+const CJK_RE = /[\u4e00-\u9fa5]/;
+
 export function getTemplateName(id: string, fallback: string, locale: Locale): string {
   if (locale === 'en' && TEMPLATE_NAMES_EN[id]) {
     return TEMPLATE_NAMES_EN[id];
   }
+  if (locale === 'en' && fallback === '新建空白电路') {
+    return 'New Blank Circuit';
+  }
   return fallback;
+}
+
+export function getTemplateDescription(id: string, fallback: string, locale: Locale): string {
+  if (locale === 'en' && TEMPLATE_DESCRIPTIONS_EN[id]) {
+    return TEMPLATE_DESCRIPTIONS_EN[id];
+  }
+  if (locale === 'en' && CJK_RE.test(fallback) && id.startsWith('custom-')) {
+    return 'Pick components from the left library and draw wires to start simulating.';
+  }
+  return fallback;
+}
+
+export function localizePartName(part: LcscPart, locale: Locale): string {
+  if (locale !== 'en' || !CJK_RE.test(part.name)) {
+    return part.name;
+  }
+  const typeLabel = COMP_TYPE_LABELS_EN[part.simType] ?? 'Part';
+  if (part.source === 'virtual') {
+    return typeLabel;
+  }
+  const cleanMpn = part.mpn && !CJK_RE.test(part.mpn) ? part.mpn : part.lcscCode;
+  return `${cleanMpn} (${typeLabel})`;
 }
 
 const zhDict = {

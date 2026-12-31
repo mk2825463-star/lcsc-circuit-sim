@@ -11,6 +11,7 @@ import type {
 import { formatComponentValue, formatEngineering, resolveMeterValue } from '../lcsc/parser';
 import { getComponentPins } from '../engine/pins';
 import { getComponentPinSpecs, resolveDynamicIcPins } from '../data/pinouts';
+import { useI18n } from '../i18n';
 
 interface SymbolGraphicProps {
   type: ComponentType;
@@ -1054,6 +1055,8 @@ export const SchematicComponentNode: React.FC<SchematicComponentNodeProps> = ({
   onTapPiezo,
   onPinMouseDown,
 }) => {
+  const { locale } = useI18n();
+  const isEn = locale === 'en';
   const pins = getComponentPins(comp);
   const icBounds =
     comp.type === 'ic_generic'
@@ -1175,9 +1178,9 @@ export const SchematicComponentNode: React.FC<SchematicComponentNodeProps> = ({
 
       {isConflict && (
         <g transform={`translate(${comp.x}, ${comp.y - 38})`} className="pointer-events-none">
-          <rect x={-30} y={-10} width={60} height={15} rx={3} fill="#9f1239" stroke="#fb7185" strokeWidth={1.2} />
+          <rect x={-38} y={-10} width={76} height={15} rx={3} fill="#9f1239" stroke="#fb7185" strokeWidth={1.2} />
           <text x={0} y={1} textAnchor="middle" fontSize={9} fill="#ffe4e6" fontWeight="bold">
-            ⚠ 短路/冲突
+            {isEn ? '⚠ Short/Conflict' : '⚠ 短路/冲突'}
           </text>
         </g>
       )}
@@ -1263,6 +1266,8 @@ export const SchematicComponentLabels: React.FC<SchematicComponentLabelsProps> =
   onLabelMouseDown,
   onLabelDoubleClick,
 }) => {
+  const { locale } = useI18n();
+  const isEn = locale === 'en';
   if (comp.type === 'net_label' || comp.type === 'ground') return null;
 
   if (comp.type === 'probe') {
@@ -1281,8 +1286,10 @@ export const SchematicComponentLabels: React.FC<SchematicComponentLabelsProps> =
         : labelName;
     const boxW = Math.max(84, probeText.length * 6.8 + 14);
     const probeTooltip = probeStat
-      ? `${labelName} · RMS ${probeStat.rms.toFixed(3)}V · Peak ${probeStat.peak.toFixed(3)}V · Avg ${probeStat.avg.toFixed(3)}V · Vpp ${probeStat.pp.toFixed(3)}V（拖动移动，双击复位）`
-      : '拖动移动探针标签，双击复位';
+      ? `${labelName} · RMS ${probeStat.rms.toFixed(3)}V · Peak ${probeStat.peak.toFixed(3)}V · Avg ${probeStat.avg.toFixed(3)}V · Vpp ${probeStat.pp.toFixed(3)}V${isEn ? ' (Drag to move, double-click to reset)' : '（拖动移动，双击复位）'}`
+      : isEn
+        ? 'Drag to move probe label, double-click to reset'
+        : '拖动移动探针标签，双击复位';
     return (
       <g>
         {isDragging && (
@@ -1346,7 +1353,7 @@ export const SchematicComponentLabels: React.FC<SchematicComponentLabelsProps> =
   const valPos = comp.valueOffset ?? { x: def.value.x, y: def.value.y };
   const lcscPos = comp.lcscOffset ?? { x: def.lcsc.x, y: def.lcsc.y };
 
-  const valueLabel = formatComponentValue(comp.type, comp.params);
+  const valueLabel = formatComponentValue(comp.type, comp.params, locale);
   const showLcscBadge =
     Boolean(comp.lcsc) &&
     comp.lcsc!.source !== 'virtual' &&
@@ -1439,7 +1446,7 @@ export const SchematicComponentLabels: React.FC<SchematicComponentLabelsProps> =
           11.5,
           600,
           isOverloaded ? '#fb7185' : '#f1f5f9',
-          '拖动单独移动位号（双击复位）',
+          isEn ? 'Drag to move designator (double-click to reset)' : '拖动单独移动位号（双击复位）',
         )}
       {!comp.hideValue &&
         renderDraggableText(
@@ -1450,7 +1457,7 @@ export const SchematicComponentLabels: React.FC<SchematicComponentLabelsProps> =
           10.5,
           500,
           '#38bdf8',
-          '拖动单独移动参数（双击复位）',
+          isEn ? 'Drag to move value (double-click to reset)' : '拖动单独移动参数（双击复位）',
         )}
       {showLcscBadge &&
         renderDraggableText(
@@ -1461,7 +1468,7 @@ export const SchematicComponentLabels: React.FC<SchematicComponentLabelsProps> =
           9,
           400,
           '#f59e0b',
-          '拖动单独移动立创编号（双击复位）',
+          isEn ? 'Drag to move part code (double-click to reset)' : '拖动单独移动立创编号（双击复位）',
         )}
       {isLive && (comp.type === 'switch' || comp.type === 'pushbutton' || comp.type === 'piezo') && (
         <text
@@ -1472,17 +1479,21 @@ export const SchematicComponentLabels: React.FC<SchematicComponentLabelsProps> =
           fill={comp.type === 'piezo' ? '#c084fc' : comp.params.closed ? '#10b981' : '#f59e0b'}
           className="font-sans pointer-events-none"
         >
-          {comp.type === 'pushbutton' ? '按住导通' : comp.type === 'piezo' ? '点击敲击' : '点击切换'}
+          {comp.type === 'pushbutton'
+            ? isEn ? 'Hold close' : '按住导通'
+            : comp.type === 'piezo'
+              ? isEn ? 'Click tap' : '点击敲击'
+              : isEn ? 'Click toggle' : '点击切换'}
         </text>
       )}
       {isOverloaded && (
         <g
-          transform={`translate(${comp.x + desPos.x + (def.designator.anchor === 'start' ? 0 : def.designator.anchor === 'end' ? -52 : -26)}, ${comp.y + desPos.y - 17})`}
+          transform={`translate(${comp.x + desPos.x + (def.designator.anchor === 'start' ? 0 : def.designator.anchor === 'end' ? -58 : -29)}, ${comp.y + desPos.y - 17})`}
           className="pointer-events-none"
         >
-          <rect x={0} y={-10} width={52} height={14} rx={3} fill="#9f1239" stroke="#fb7185" strokeWidth={0.8} />
-          <text x={26} y={0.5} textAnchor="middle" fontSize={9} fill="#ffe4e6" fontWeight="bold">
-            ⚠ 过载
+          <rect x={0} y={-10} width={58} height={14} rx={3} fill="#9f1239" stroke="#fb7185" strokeWidth={0.8} />
+          <text x={29} y={0.5} textAnchor="middle" fontSize={9} fill="#ffe4e6" fontWeight="bold">
+            {isEn ? '⚠ Overload' : '⚠ 过载'}
           </text>
         </g>
       )}

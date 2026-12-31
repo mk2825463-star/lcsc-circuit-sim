@@ -28,7 +28,7 @@ import { getComponentPinSpecs, resolveDynamicIcPins } from '../data/pinouts';
 import { flipHorizontalState, flipVerticalState, getDesignatorPrefix } from '../engine/pins';
 import type { PinRole } from '../types/circuit';
 import { type LiveSimStore, useOptionalMeterSnapshot } from '../sim/liveStore';
-import { useI18n } from '../i18n';
+import { getTemplateDescription, getTemplateName, localizePartName, useI18n } from '../i18n';
 
 interface InspectorPanelProps {
   doc: CircuitDocument;
@@ -54,6 +54,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   onUpdateSimConfig,
 }) => {
   const { locale } = useI18n();
+  const isEn = locale === 'en';
   const storeMeter = useOptionalMeterSnapshot(liveStore);
   const dcResult = storeMeter ?? dcResultProp ?? null;
   const [fetchingDetail, setFetchingDetail] = useState(false);
@@ -130,13 +131,17 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
       >
           <div className="flex items-center gap-1.5 text-white font-bold text-sm">
             <Sliders className="w-3.5 h-3.5 text-sky-400" />
-            <span>已框选多个对象</span>
+            <span>{isEn ? 'Multiple Selection' : '已框选多个对象'}</span>
           </div>
           <div className="p-3 rounded-md bg-sky-500/10 border border-sky-500/30 space-y-2 text-xs text-slate-200 leading-relaxed">
-            <div className="text-sm font-bold text-sky-300">共选中 {selectedCount} 个元件 / 导线</div>
-            <div>• 直接拖动任意已选元件可批量平移</div>
-            <div>• <kbd className="px-1 bg-slate-900 rounded">Ctrl+C</kbd> / <kbd className="px-1 bg-slate-900 rounded">Ctrl+V</kbd> 复制粘贴</div>
-            <div>• <kbd className="px-1 bg-slate-900 rounded">Space</kbd> 旋转 / <kbd className="px-1 bg-slate-900 rounded">F</kbd> 左右翻转 / <kbd className="px-1 bg-slate-900 rounded">Shift+F</kbd> 上下翻转 / <kbd className="px-1 bg-slate-900 rounded">Delete</kbd> 删除</div>
+            <div className="text-sm font-bold text-sky-300">
+              {isEn ? `Selected ${selectedCount} items` : `共选中 ${selectedCount} 个元件 / 导线`}
+            </div>
+            <div>{isEn ? '• Drag any selected part to move together' : '• 直接拖动任意已选元件可批量平移'}</div>
+            <div>• <kbd className="px-1 bg-slate-900 rounded">Ctrl+C</kbd> / <kbd className="px-1 bg-slate-900 rounded">Ctrl+V</kbd> {isEn ? 'Copy & paste' : '复制粘贴'}</div>
+            <div>
+              • <kbd className="px-1 bg-slate-900 rounded">Space</kbd> {isEn ? 'Rotate' : '旋转'} / <kbd className="px-1 bg-slate-900 rounded">F</kbd> {isEn ? 'Flip H' : '左右翻转'} / <kbd className="px-1 bg-slate-900 rounded">Shift+F</kbd> {isEn ? 'Flip V' : '上下翻转'} / <kbd className="px-1 bg-slate-900 rounded">Delete</kbd> {isEn ? 'Delete' : '删除'}
+            </div>
           </div>
         </aside>
       );
@@ -148,37 +153,39 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
       >
         <div className="flex items-center gap-1.5 text-white font-bold text-sm">
           <Sliders className="w-3.5 h-3.5 text-sky-400" />
-          <span>电路与仿真参数</span>
+          <span>{isEn ? 'Circuit & Simulation' : '电路与仿真参数'}</span>
         </div>
 
         <div className="p-2.5 rounded-md bg-slate-900/80 border border-slate-800 space-y-1.5">
-          <div className="text-sm font-bold text-white">{doc.name}</div>
+          <div className="text-sm font-bold text-white">{getTemplateName(doc.id, doc.name, locale)}</div>
           {doc.description && (
-            <div className="text-xs text-slate-300 leading-relaxed">{doc.description}</div>
+            <div className="text-xs text-slate-300 leading-relaxed">
+              {getTemplateDescription(doc.id, doc.description, locale)}
+            </div>
           )}
           <div className="grid grid-cols-2 gap-1.5 pt-1 text-[0.8125rem] font-sans">
             <div className="bg-slate-950 rounded px-2 py-1 border border-slate-800">
-              <span className="text-slate-300">元件数</span>
+              <span className="text-slate-300">{isEn ? 'Components' : '元件数'}</span>
               <div className="text-sky-300 font-mono font-bold text-sm">{doc.components.length}</div>
             </div>
             <div className="bg-slate-950 rounded px-2 py-1 border border-slate-800">
-              <span className="text-slate-300">连线数</span>
+              <span className="text-slate-300">{isEn ? 'Wires' : '连线数'}</span>
               <div className="text-emerald-300 font-mono font-bold text-sm">{doc.wires.length}</div>
             </div>
           </div>
         </div>
 
         <div className="p-2.5 rounded-md bg-slate-900/80 border border-slate-800 space-y-2.5">
-          <div className="text-sm font-bold text-slate-100">瞬态分析 (Oscilloscope)</div>
+          <div className="text-sm font-bold text-slate-100">{isEn ? 'Transient (Oscilloscope)' : '瞬态分析 (Oscilloscope)'}</div>
           <NumField
-            label="仿真时长 (ms)"
+            label={isEn ? 'Duration (ms)' : '仿真时长 (ms)'}
             value={Number((doc.simConfig.tranStop * 1000).toFixed(4))}
             step={0.5}
             min={0.01}
             onChange={(v) => onUpdateSimConfig({ tranStop: v / 1000 })}
           />
           <NumField
-            label="时间步长 (µs)"
+            label={isEn ? 'Time Step (µs)' : '时间步长 (µs)'}
             value={Number((doc.simConfig.tranStep * 1e6).toFixed(4))}
             step={5}
             min={0.5}
@@ -187,9 +194,9 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
         </div>
 
         <div className="p-2.5 rounded-md bg-slate-900/80 border border-slate-800 space-y-2.5">
-          <div className="text-sm font-bold text-slate-100">AC 扫频 (Bode Plot)</div>
+          <div className="text-sm font-bold text-slate-100">{isEn ? 'AC Sweep (Bode Plot)' : 'AC 扫频 (Bode Plot)'}</div>
           <UnitNumField
-            label="起始频率"
+            label={isEn ? 'Start Frequency' : '起始频率'}
             value={doc.simConfig.acStartHz}
             units={FREQ_UNITS}
             min={0.1}
@@ -197,7 +204,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
             onChange={(v) => onUpdateSimConfig({ acStartHz: v })}
           />
           <UnitNumField
-            label="截止频率"
+            label={isEn ? 'Stop Frequency' : '截止频率'}
             value={doc.simConfig.acStopHz}
             units={FREQ_UNITS}
             min={10}
@@ -205,7 +212,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
             onChange={(v) => onUpdateSimConfig({ acStopHz: v })}
           />
           <NumField
-            label="每十倍频点数"
+            label={isEn ? 'Points / Decade' : '每十倍频点数'}
             value={doc.simConfig.acPointsPerDec}
             step={5}
             min={5}
@@ -214,11 +221,13 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
         </div>
 
         <div className="p-2.5 rounded-md bg-sky-500/10 border border-sky-500/20 text-xs text-sky-100 space-y-1 leading-relaxed">
-          <div className="font-semibold text-sky-300">快捷操作提示</div>
-          <div>• <kbd className="px-1 bg-slate-900 rounded">W</kbd> 连线，<kbd className="px-1 bg-slate-900 rounded">L</kbd> 网络标签，<kbd className="px-1 bg-slate-900 rounded">Space</kbd> 旋转，<kbd className="px-1 bg-slate-900 rounded">F</kbd> 左右翻转</div>
-          <div>• 直接拖动元件位号/参数文字可自由挪动位置（双击复位）</div>
-          <div>• 左键框选支持批量拖动与 <kbd className="px-1 bg-slate-900 rounded">Ctrl+C/V</kbd> 复制粘贴</div>
-          <div>• 滚轮缩放，中键 / Alt+拖动平移画布</div>
+          <div className="font-semibold text-sky-300">{isEn ? 'Quick Shortcuts' : '快捷操作提示'}</div>
+          <div>
+            • <kbd className="px-1 bg-slate-900 rounded">W</kbd> {isEn ? 'Wire' : '连线'}，<kbd className="px-1 bg-slate-900 rounded">L</kbd> {isEn ? 'Net label' : '网络标签'}，<kbd className="px-1 bg-slate-900 rounded">Space</kbd> {isEn ? 'Rotate' : '旋转'}，<kbd className="px-1 bg-slate-900 rounded">F</kbd> {isEn ? 'Flip H' : '左右翻转'}
+          </div>
+          <div>{isEn ? '• Drag any label/value text freely (double-click to reset)' : '• 直接拖动元件位号/参数文字可自由挪动位置（双击复位）'}</div>
+          <div>• {isEn ? 'Box-select to move or' : '左键框选支持批量拖动与'} <kbd className="px-1 bg-slate-900 rounded">Ctrl+C/V</kbd> {isEn ? 'copy/paste' : '复制粘贴'}</div>
+          <div>{isEn ? '• Scroll to zoom, middle-drag / Alt+drag to pan' : '• 滚轮缩放，中键 / Alt+拖动平移画布'}</div>
         </div>
       </aside>
     );
@@ -325,10 +334,10 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               });
             }}
             className="flex items-center justify-center gap-1 py-1 px-2 rounded text-xs font-sans bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition-colors"
-            title="左右翻转 (F)"
+            title={isEn ? 'Flip horizontal (F)' : '左右翻转 (F)'}
           >
             <FlipHorizontal2 className="w-3.5 h-3.5 text-sky-400" />
-            <span>左右翻转</span>
+            <span>{isEn ? 'Flip H' : '左右翻转'}</span>
           </button>
           <button
             type="button"
@@ -340,10 +349,10 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               });
             }}
             className="flex items-center justify-center gap-1 py-1 px-2 rounded text-xs font-sans bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition-colors"
-            title="上下翻转 (Shift+F)"
+            title={isEn ? 'Flip vertical (Shift+F)' : '上下翻转 (Shift+F)'}
           >
             <FlipVertical2 className="w-3.5 h-3.5 text-sky-400" />
-            <span>上下翻转</span>
+            <span>{isEn ? 'Flip V' : '上下翻转'}</span>
           </button>
         </div>
       )}
@@ -358,7 +367,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               }
               className="accent-sky-400"
             />
-            <span>位号</span>
+            <span>{isEn ? 'Ref' : '位号'}</span>
           </label>
           <label className="flex items-center gap-1 cursor-pointer">
             <input
@@ -369,7 +378,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               }
               className="accent-sky-400"
             />
-            <span>参数</span>
+            <span>{isEn ? 'Value' : '参数'}</span>
           </label>
           {!isVirtual && (
             <label className="flex items-center gap-1 cursor-pointer">
@@ -381,7 +390,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 }
                 className="accent-sky-400"
               />
-              <span>料号</span>
+              <span>{isEn ? 'Code' : '料号'}</span>
             </label>
           )}
         </div>
@@ -401,7 +410,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
           }
           className="w-full py-1 px-2 rounded text-xs font-sans bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
         >
-          重置所有文字位置
+          {isEn ? 'Reset all label offsets' : '重置所有文字位置'}
         </button>
       )}
 
@@ -414,16 +423,20 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 isVirtual ? 'bg-violet-500/20 text-violet-300' : 'bg-amber-500/15 text-amber-300'
               }`}
             >
-              {isVirtual ? '虚拟仪表/源' : lcsc.lcscCode}
+              {isVirtual ? (isEn ? 'Virtual' : '虚拟仪表/源') : lcsc.lcscCode}
             </span>
             <span className="text-xs font-mono text-slate-400">{lcsc.package}</span>
           </div>
-          <div className="text-sm font-bold text-white leading-snug">{lcsc.name}</div>
+          <div className="text-sm font-bold text-white leading-snug">{localizePartName(lcsc, locale)}</div>
           <div className="text-[0.8125rem] text-slate-200 font-sans truncate">{lcsc.mpn} · {lcsc.manufacturer}</div>
           {!isVirtual && (
             <div className="flex items-center justify-between pt-1 text-xs font-mono border-t border-slate-800">
-              <span className="text-emerald-400">单价 ¥{lcsc.priceCny < 0.01 ? lcsc.priceCny.toFixed(4) : lcsc.priceCny.toFixed(3)}</span>
-              <span className="text-slate-200">库存 {lcsc.stock.toLocaleString()}</span>
+              <span className="text-emerald-400">
+                {isEn
+                  ? `$${((lcsc.priceUsd ?? lcsc.priceCny / 7.2) < 0.01 ? (lcsc.priceUsd ?? lcsc.priceCny / 7.2).toFixed(4) : (lcsc.priceUsd ?? lcsc.priceCny / 7.2).toFixed(3))}`
+                  : `单价 ¥${lcsc.priceCny < 0.01 ? lcsc.priceCny.toFixed(4) : lcsc.priceCny.toFixed(3)}`}
+              </span>
+              <span className="text-slate-200">{isEn ? 'Stock' : '库存'} {lcsc.stock.toLocaleString()}</span>
             </div>
           )}
           {!isVirtual && (
@@ -436,7 +449,17 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 text-xs text-sky-400 hover:text-sky-300"
                   >
-                    立创商品页 <ExternalLink className="w-2.5 h-2.5" />
+                    {isEn ? 'LCSC Page' : '立创商品页'} <ExternalLink className="w-2.5 h-2.5" />
+                  </a>
+                )}
+                {lcsc.mouserUrl && (
+                  <a
+                    href={lcsc.mouserUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-xs text-cyan-400 hover:text-cyan-300"
+                  >
+                    Mouser <ExternalLink className="w-2.5 h-2.5" />
                   </a>
                 )}
                 {lcsc.datasheetUrl && (
@@ -446,7 +469,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 text-xs text-amber-400 hover:text-amber-300"
                   >
-                    数据手册 PDF <ExternalLink className="w-2.5 h-2.5" />
+                    {isEn ? 'Datasheet PDF' : '数据手册 PDF'} <ExternalLink className="w-2.5 h-2.5" />
                   </a>
                 )}
               </div>
@@ -460,7 +483,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 ) : (
                   <RefreshCw className="w-3 h-3" />
                 )}
-                <span>获取立创官网实时详情/规格书</span>
+                <span>{isEn ? 'Fetch LCSC details / datasheet' : '获取立创官网实时详情/规格书'}</span>
               </button>
               {detailMsg && (
                 <div className="text-xs text-emerald-400 leading-tight">{detailMsg}</div>
@@ -476,14 +499,14 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 ) : (
                   <ArrowLeftRight className="w-3.5 h-3.5" />
                 )}
-                <span>查找立创替代料</span>
+                <span>{isEn ? 'Find Alternatives' : '查找立创替代料'}</span>
               </button>
               {altNeedsAuth && (
                 <button
                   onClick={() => window.open('/api/lcsc/oauth/start', 'lcsc_oauth', 'width=560,height=680')}
                   className="w-full px-2 py-1 rounded text-xs font-sans bg-amber-500/20 text-amber-200 border border-amber-400/50 hover:bg-amber-500/30"
                 >
-                  去登录立创官方授权
+                  {isEn ? 'Sign in to LCSC OAuth' : '去登录立创官方授权'}
                 </button>
               )}
               {altMsg && (
@@ -527,7 +550,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 
         {selectedComponent.type === 'resistor' && (
           <UnitNumField
-            label="阻值"
+            label={isEn ? 'Resistance' : '阻值'}
             value={p.resistance ?? 1000}
             units={RESISTANCE_UNITS}
             min={0.01}
@@ -539,7 +562,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
         {selectedComponent.type === 'potentiometer' && (
           <>
             <UnitNumField
-              label="总阻值"
+              label={isEn ? 'Total Resistance' : '总阻值'}
               value={p.resistance ?? 10000}
               units={RESISTANCE_UNITS}
               min={10}
@@ -571,7 +594,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
         {selectedComponent.type === 'capacitor' && (
           <>
             <UnitNumField
-              label="容值"
+              label={isEn ? 'Capacitance' : '容值'}
               value={p.capacitance ?? 1e-7}
               units={CAP_UNITS}
               min={1e-12}
@@ -595,7 +618,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
         {selectedComponent.type === 'inductor' && (
           <>
             <UnitNumField
-              label="感值"
+              label={isEn ? 'Inductance' : '感值'}
               value={p.inductance ?? 1e-5}
               units={IND_UNITS}
               min={1e-9}
@@ -603,7 +626,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               onChange={(v) => onUpdateComponentParams(selectedComponent.id, { inductance: v })}
             />
             <NumField
-              label="串联直流电阻 DCR (Ω)"
+              label={isEn ? 'Series DCR (Ω)' : '串联直流电阻 DCR (Ω)'}
               value={p.dcr ?? 0.15}
               step={0.05}
               min={0.001}
@@ -649,7 +672,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 
         {selectedComponent.type === 'buzzer' && (
           <NumField
-            label="等效阻抗 (Ω)"
+            label={isEn ? 'Impedance (Ω)' : '等效阻抗 (Ω)'}
             value={p.resistance ?? 32}
             step={4}
             min={4}
@@ -666,7 +689,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               </span>
             </div>
             <UnitNumField
-              label="线圈电阻"
+              label={isEn ? 'Coil Resistance' : '线圈电阻'}
               value={p.coilResistance ?? 120}
               units={RESISTANCE_UNITS}
               min={10}
@@ -674,7 +697,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               onChange={(v) => onUpdateComponentParams(selectedComponent.id, { coilResistance: v })}
             />
             <NumField
-              label="吸合电压阈值 (V)"
+              label={isEn ? 'Pull-in Voltage (V)' : '吸合电压阈值 (V)'}
               value={p.vPullIn ?? 3.5}
               step={0.2}
               min={0.5}
@@ -794,7 +817,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 
         {selectedComponent.type === 'vdc' && (
           <NumField
-            label="直流电压 (V)"
+            label={isEn ? 'DC Voltage (V)' : '直流电压 (V)'}
             value={p.voltage ?? 5}
             step={0.5}
             onChange={(v) => onUpdateComponentParams(selectedComponent.id, { voltage: v })}
@@ -839,14 +862,14 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 </div>
               </div>
               <NumField
-                label="开路电压 (V)"
+                label={isEn ? 'Open-Circuit V (V)' : '开路电压 (V)'}
                 value={vOc}
                 step={0.1}
                 min={0.5}
                 onChange={(v) => onUpdateComponentParams(selectedComponent.id, { voltage: v })}
               />
               <UnitNumField
-                label="电池内阻 Rint"
+                label={isEn ? 'Internal R (Rint)' : '电池内阻 Rint'}
                 value={rInt}
                 units={RESISTANCE_UNITS}
                 min={0.001}
@@ -854,7 +877,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 onChange={(v) => onUpdateComponentParams(selectedComponent.id, { internalResistance: v })}
               />
               <NumField
-                label="标称容量 (mAh)"
+                label={isEn ? 'Capacity (mAh)' : '标称容量 (mAh)'}
                 value={cap}
                 step={50}
                 min={1}
@@ -921,7 +944,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               敲击压电陶瓷片一次
             </button>
             <UnitNumField
-              label="峰值幅度"
+              label={isEn ? 'Peak Amplitude' : '峰值幅度'}
               value={p.amplitude ?? 0.05}
               units={VOLTAGE_UNITS}
               min={0.0001}
@@ -929,7 +952,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               onChange={(v) => onUpdateComponentParams(selectedComponent.id, { amplitude: v })}
             />
             <UnitNumField
-              label="谐振频率"
+              label={isEn ? 'Resonant Freq' : '谐振频率'}
               value={p.frequency ?? 4000}
               units={FREQ_UNITS}
               min={10}
@@ -937,7 +960,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               onChange={(v) => onUpdateComponentParams(selectedComponent.id, { frequency: v })}
             />
             <UnitNumField
-              label="等效电容 Cp"
+              label={isEn ? 'Shunt Cap Cp' : '等效电容 Cp'}
               value={p.capacitance ?? 22e-9}
               units={CAP_UNITS}
               min={1e-12}
@@ -945,7 +968,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               onChange={(v) => onUpdateComponentParams(selectedComponent.id, { capacitance: v })}
             />
             <UnitNumField
-              label="串联阻抗 Rs"
+              label={isEn ? 'Series R (Rs)' : '串联阻抗 Rs'}
               value={p.internalResistance ?? 1000}
               units={RESISTANCE_UNITS}
               min={1}
@@ -953,7 +976,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               onChange={(v) => onUpdateComponentParams(selectedComponent.id, { internalResistance: v })}
             />
             <NumField
-              label="阻尼衰减时间 τ (ms)"
+              label={isEn ? 'Decay τ (ms)' : '阻尼衰减时间 τ (ms)'}
               value={p.dampingMs ?? 0.8}
               step={0.1}
               min={0.05}
@@ -982,13 +1005,13 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               </select>
             </div>
             <NumField
-              label="直流偏置 (V)"
+              label={isEn ? 'DC Offset (V)' : '直流偏置 (V)'}
               value={p.voltage ?? 0}
               step={0.5}
               onChange={(v) => onUpdateComponentParams(selectedComponent.id, { voltage: v })}
             />
             <NumField
-              label="峰值幅度 (Vpk)"
+              label={isEn ? 'Amplitude (Vpk)' : '峰值幅度 (Vpk)'}
               value={p.amplitude ?? 1}
               step={0.2}
               min={0}
@@ -1022,7 +1045,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               />
             </div>
             <UnitNumField
-              label="频率"
+              label={isEn ? 'Frequency' : '频率'}
               value={p.frequency ?? 1000}
               units={FREQ_UNITS}
               min={1}
@@ -1030,7 +1053,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               onChange={(v) => onUpdateComponentParams(selectedComponent.id, { frequency: v })}
             />
             <NumField
-              label="AC 扫频幅值 (V)"
+              label={isEn ? 'AC Sweep Mag (V)' : 'AC 扫频幅值 (V)'}
               value={p.acMag ?? 1}
               step={0.1}
               min={0.01}
@@ -1041,7 +1064,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 
         {selectedComponent.type === 'idc' && (
           <NumField
-            label="电流 (mA)"
+            label={isEn ? 'Current (mA)' : '电流 (mA)'}
             value={Number(((p.current ?? 0.01) * 1000).toPrecision(4))}
             step={1}
             onChange={(v) => onUpdateComponentParams(selectedComponent.id, { current: v / 1000 })}
@@ -1050,7 +1073,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 
         {selectedComponent.type === 'zener' && (
           <NumField
-            label="稳压值 Vz (V)"
+            label={isEn ? 'Zener Vz (V)' : '稳压值 Vz (V)'}
             value={p.vz ?? 5.1}
             step={0.1}
             min={1.8}
@@ -1061,14 +1084,14 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
         {selectedComponent.type === 'ldo' && (
           <>
             <NumField
-              label="输出电压 (V)"
+              label={isEn ? 'Output Vout (V)' : '输出电压 (V)'}
               value={p.vOut ?? 3.3}
               step={0.1}
               min={0.8}
               onChange={(v) => onUpdateComponentParams(selectedComponent.id, { vOut: v })}
             />
             <NumField
-              label="压差 Vdrop (V)"
+              label={isEn ? 'Dropout Vdrop (V)' : '压差 Vdrop (V)'}
               value={p.vDrop ?? 1.1}
               step={0.05}
               min={0.05}
@@ -1134,7 +1157,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               </div>
             </div>
             <NumField
-              label="目标输出电压 Vout (V)"
+              label={isEn ? 'Target Vout (V)' : '目标输出电压 Vout (V)'}
               value={p.vOut ?? 5.0}
               step={0.1}
               min={0.6}
@@ -1181,7 +1204,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               </div>
             </div>
             <NumField
-              label="工作电流 (mA)"
+              label={isEn ? 'Supply Current (mA)' : '工作电流 (mA)'}
               value={Number(((p.iSupply ?? 0.02) * 1000).toFixed(2))}
               step={5}
               min={0.1}
@@ -1208,7 +1231,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
             {(p.icOutMode ?? 'pwm') === 'pwm' && (
               <>
                 <UnitNumField
-                  label="PWM 频率"
+                  label={isEn ? 'PWM Frequency' : 'PWM 频率'}
                   value={p.icPwmFreq ?? 1000}
                   units={FREQ_UNITS}
                   min={1}
@@ -1244,14 +1267,14 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
         {(selectedComponent.type === 'nmos' || selectedComponent.type === 'pmos') && (
           <>
             <NumField
-              label="开启阈值 Vth (V)"
+              label={isEn ? 'Threshold Vth (V)' : '开启阈值 Vth (V)'}
               value={p.vth ?? 1.2}
               step={0.1}
               min={0.3}
               onChange={(v) => onUpdateComponentParams(selectedComponent.id, { vth: v })}
             />
             <NumField
-              label="跨导参数 Kp (A/V²)"
+              label={isEn ? 'Transconductance Kp (A/V²)' : '跨导参数 Kp (A/V²)'}
               value={p.kp ?? 2.0}
               step={0.5}
               min={0.05}
@@ -1262,7 +1285,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 
         {(selectedComponent.type === 'npn' || selectedComponent.type === 'pnp') && (
           <NumField
-            label="电流放大倍数 β (hFE)"
+            label={isEn ? 'Current Gain β (hFE)' : '电流放大倍数 β (hFE)'}
             value={p.beta ?? 160}
             step={10}
             min={10}
@@ -1299,7 +1322,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               </div>
             </div>
             <UnitNumField
-              label="增益带宽积 GBW"
+              label={isEn ? 'GBW' : '增益带宽积 GBW'}
               value={p.gbw ?? 1e6}
               units={FREQ_UNITS}
               min={100}
@@ -1307,13 +1330,13 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               onChange={(v) => onUpdateComponentParams(selectedComponent.id, { gbw: v })}
             />
             <NumField
-              label="默认正轨 V+ (悬空时) (V)"
+              label={isEn ? 'Default V+ (float) (V)' : '默认正轨 V+ (悬空时) (V)'}
               value={p.vRailPos ?? 12}
               step={1}
               onChange={(v) => onUpdateComponentParams(selectedComponent.id, { vRailPos: v })}
             />
             <NumField
-              label="默认负轨 V- (悬空时) (V)"
+              label={isEn ? 'Default V- (float) (V)' : '默认负轨 V- (悬空时) (V)'}
               value={p.vRailNeg ?? -12}
               step={1}
               onChange={(v) => onUpdateComponentParams(selectedComponent.id, { vRailNeg: v })}
@@ -1358,14 +1381,14 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               </div>
             </div>
             <NumField
-              label="正轨压降 V+−Voh (V)"
+              label={isEn ? 'Headroom V+−Voh (V)' : '正轨压降 V+−Voh (V)'}
               value={p.vHeadroomPos ?? 0}
               step={0.1}
               min={0}
               onChange={(v) => onUpdateComponentParams(selectedComponent.id, { vHeadroomPos: v })}
             />
             <NumField
-              label="压摆率 Slew (V/µs, 0=不限)"
+              label={isEn ? 'Slew Rate (V/µs, 0=unlim)' : '压摆率 Slew (V/µs, 0=不限)'}
               value={p.slewRateVus ?? 0}
               step={0.1}
               min={0}
@@ -1654,7 +1677,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
         >
           <div className="flex items-center justify-between">
             <span className="text-sm font-bold text-slate-100">
-              实时工作点遥测
+              {isEn ? 'Live Telemetry' : '实时工作点遥测'}
               {readoutMode === 'stable' && (tel.vStats?.isAc || tel.iStats?.isAc) && (
                 <span className="ml-1.5 text-[10px] font-mono font-normal text-emerald-300">RMS</span>
               )}
@@ -1664,13 +1687,13 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
             </span>
             {tel.overloaded && (
               <span className="inline-flex items-center gap-0.5 text-xs font-bold text-rose-300">
-                <Flame className="w-3 h-3" /> 过载警告
+                <Flame className="w-3 h-3" /> {isEn ? 'Overload' : '过载警告'}
               </span>
             )}
           </div>
           <div className="grid grid-cols-2 gap-1.5 text-[0.8125rem] font-sans tabular-nums">
             <div className="bg-slate-950 rounded px-2 py-1.5 border border-slate-800">
-              <div className="text-[0.8125rem] font-sans text-slate-200">压降 / 电压</div>
+              <div className="text-[0.8125rem] font-sans text-slate-200">{isEn ? 'Vdrop / V' : '压降 / 电压'}</div>
               <div className="text-sky-300 font-mono font-bold text-sm">
                 {formatEngineering(vRes.value, 'V')}{vRes.suffix}
               </div>
@@ -1681,7 +1704,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               )}
             </div>
             <div className="bg-slate-950 rounded px-2 py-1.5 border border-slate-800">
-              <div className="text-[0.8125rem] font-sans text-slate-200">电流</div>
+              <div className="text-[0.8125rem] font-sans text-slate-200">{isEn ? 'Current' : '电流'}</div>
               <div className="text-emerald-300 font-mono font-bold text-sm">
                 {formatEngineering(iRes.value, 'A')}{iRes.suffix}
               </div>
@@ -1693,7 +1716,11 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
             </div>
             <div className="bg-slate-950 rounded px-2.5 py-2 border border-slate-700 col-span-2">
               <div className="flex justify-between text-[0.8125rem] font-sans text-slate-200 mb-1">
-                <span>{readoutMode === 'stable' && tel.pAvg !== undefined ? '平均耗散功率' : '耗散功率'}</span>
+                <span>
+                  {readoutMode === 'stable' && tel.pAvg !== undefined
+                    ? isEn ? 'Avg Power' : '平均耗散功率'
+                    : isEn ? 'Power' : '耗散功率'}
+                </span>
                 <span className="font-mono text-white font-bold">
                   {formatEngineering(pDisp, 'W')}
                   {!isVirtual && ` / ${formatEngineering(tel.maxPowerW, 'W')}`}
@@ -1726,12 +1753,12 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               >
                 <div className="flex items-center justify-between font-semibold">
                   <span>
-                    SOA 安全区：
+                    {isEn ? 'SOA: ' : 'SOA 安全区：'}
                     {tel.soa.status === 'overload'
-                      ? '过载风险'
+                      ? isEn ? 'Overload' : '过载风险'
                       : tel.soa.status === 'warning'
-                        ? '降额预警'
-                        : '安全'}
+                        ? isEn ? 'Warning' : '降额预警'
+                        : isEn ? 'Safe' : '安全'}
                   </span>
                   <span className="font-mono">
                     P {tel.soa.powerPct}% · V {tel.soa.voltagePct}% · I {tel.soa.currentPct}%
