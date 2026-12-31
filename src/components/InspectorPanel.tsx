@@ -28,7 +28,13 @@ import { getComponentPinSpecs, resolveDynamicIcPins } from '../data/pinouts';
 import { flipHorizontalState, flipVerticalState, getDesignatorPrefix } from '../engine/pins';
 import type { PinRole } from '../types/circuit';
 import { type LiveSimStore, useOptionalMeterSnapshot } from '../sim/liveStore';
-import { getTemplateDescription, getTemplateName, localizePartName, useI18n } from '../i18n';
+import {
+  getTemplateDescription,
+  getTemplateName,
+  localizeManufacturer,
+  localizePartName,
+  useI18n,
+} from '../i18n';
 
 interface InspectorPanelProps {
   doc: CircuitDocument;
@@ -428,7 +434,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
             <span className="text-xs font-mono text-slate-400">{lcsc.package}</span>
           </div>
           <div className="text-sm font-bold text-white leading-snug">{localizePartName(lcsc, locale)}</div>
-          <div className="text-[0.8125rem] text-slate-200 font-sans truncate">{lcsc.mpn} · {lcsc.manufacturer}</div>
+          <div className="text-[0.8125rem] text-slate-200 font-sans truncate">{lcsc.mpn} · {localizeManufacturer(lcsc.manufacturer, locale)}</div>
           {!isVirtual && (
             <div className="flex items-center justify-between pt-1 text-xs font-mono border-t border-slate-800">
               <span className="text-emerald-400">

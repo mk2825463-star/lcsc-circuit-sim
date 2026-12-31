@@ -111,6 +111,25 @@ export function getTemplateDescription(id: string, fallback: string, locale: Loc
   return fallback;
 }
 
+const MANUFACTURER_MAP_EN: Record<string, string> = {
+  立创商城: 'LCSC',
+  长电科技: 'JCET',
+  风华高科: 'FH',
+  合科泰: 'HOTTECH',
+  微盟: 'ME',
+};
+
+export function localizeManufacturer(manufacturer: string, locale: Locale): string {
+  const raw = (manufacturer ?? '').trim();
+  if (locale !== 'en' || !raw) return raw;
+  if (MANUFACTURER_MAP_EN[raw]) return MANUFACTURER_MAP_EN[raw];
+  const stripped = raw
+    .replace(/\s*[（(][^）)]*[\u4e00-\u9fa5][^）)]*[）)]\s*/g, '')
+    .trim();
+  if (stripped && !CJK_RE.test(stripped)) return stripped;
+  return MANUFACTURER_MAP_EN[stripped] ?? stripped ?? raw;
+}
+
 export function localizePartName(part: LcscPart, locale: Locale): string {
   if (locale !== 'en' || !CJK_RE.test(part.name)) {
     return part.name;

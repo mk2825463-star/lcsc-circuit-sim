@@ -7,6 +7,7 @@ import {
   I18N_DICTS,
   TEMPLATE_DESCRIPTIONS_EN,
   TEMPLATE_NAMES_EN,
+  localizeManufacturer,
   localizePartName,
 } from '../../i18n';
 import { formatComponentValue } from '../../lcsc/parser';
@@ -205,5 +206,9 @@ describe('i18n dictionary completeness', () => {
     };
     expect(localizePartName(zhPart, 'en')).toBe('KT-0603R (LED)');
     expect(localizePartName(zhPart, 'zh')).toBe('红光 LED');
+    expect(localizeManufacturer('UNI-ROYAL (厚声)', 'en')).toBe('UNI-ROYAL');
+    expect(localizeManufacturer('TI(德州仪器)', 'en')).toBe('TI');
+    expect(localizeManufacturer('立创商城', 'en')).toBe('LCSC');
+    expect(localizeManufacturer('UNI-ROYAL (厚声)', 'zh')).toBe('UNI-ROYAL (厚声)');
   });
 });

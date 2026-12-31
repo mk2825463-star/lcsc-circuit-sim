@@ -24,7 +24,7 @@ import {
   mergeCustomParts,
   removeCustomPart,
 } from '../sim/customPartsStore';
-import { useI18n, localizePartName } from '../i18n';
+import { useI18n, localizeManufacturer, localizePartName } from '../i18n';
 import { SymbolGraphic } from './symbols';
 
 const MOUSER_KEY_STORAGE = 'circuit_studio_mouser_key';
@@ -427,7 +427,12 @@ export const LcscLibraryPanel: React.FC<LcscLibraryPanelProps> = React.memo(({
     if (part.stockStatus === '有货' && part.stock <= 0) return t('stockIn');
     if (part.stockStatus === '无货') return t('stockOut');
     if (part.stock <= 0) return t('stockOut');
-    if (part.stock >= 10000) return `${t('stockLabel')} ${(part.stock / 10000).toFixed(1)}w`;
+    if (locale === 'en') {
+      if (part.stock >= 1_000_000) return `${t('stockLabel')} ${(part.stock / 1_000_000).toFixed(2).replace(/\.?0+$/, '')}M`;
+      if (part.stock >= 1000) return `${t('stockLabel')} ${(part.stock / 1000).toFixed(part.stock >= 10_000 ? 0 : 1).replace(/\.0$/, '')}k`;
+      return `${t('stockLabel')} ${part.stock.toLocaleString()}`;
+    }
+    if (part.stock >= 10000) return `${t('stockLabel')} ${(part.stock / 10000).toFixed(1)}万`;
     return `${t('stockLabel')} ${part.stock.toLocaleString()}`;
   };
 
@@ -901,7 +906,7 @@ export const LcscLibraryPanel: React.FC<LcscLibraryPanelProps> = React.memo(({
                     </div>
                     {part.source !== 'virtual' && (
                       <div className="flex items-center justify-between gap-2 mt-1 text-xs font-sans">
-                        <span className="text-slate-200 truncate max-w-[130px]">{part.manufacturer}</span>
+                        <span className="text-slate-200 truncate max-w-[130px]">{localizeManufacturer(part.manufacturer, locale)}</span>
                         {!isCustom && (
                           <span
                             className={

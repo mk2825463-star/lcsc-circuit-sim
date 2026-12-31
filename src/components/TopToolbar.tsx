@@ -127,7 +127,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(({
           <select
             value={currentTemplateId}
             onChange={(e) => onSelectTemplate(e.target.value)}
-            className="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded px-2 py-1 focus:outline-none focus:border-sky-500 max-w-[175px]"
+            className="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded px-2 py-1 focus:outline-none focus:border-sky-500 max-w-[215px]"
           >
             {templates.map((tpl) => (
               <option key={tpl.id} value={tpl.id}>
